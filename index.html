@@ -1462,7 +1462,11 @@ const SONG_NAMES = [
     'バケモノの唄', '怪咖', '琵琶曲', '如果可以', '花海',
     '无人之岛', '其实', '心墙', '离开我的依赖', '把回忆拼好给你',
     '第57次取消发送', '爱情讯息', '雨爱', '海屿你',
-    '3Strikes(苹果进行曲)', 'Die for you', 'Ticking Away', 'Wake'
+    '3Strikes(苹果进行曲)', 'Die for you', 'Ticking Away', 'Wake',
+    '2 Phút Hơn (KAIZ Remix)', 'APT.', 'Be What You Wanna Be', 'Catch My Breath',
+    'Closer', 'Counting Stars', 'Cry For Me (feat. Ami)', 'Everywhere We Go', 'Lemon Tree',
+    'Nevada', 'Poker Face (Remixes)', 'Shape of You', 'Sold Out', 'Take Me Hand',
+    'Teeth', 'That Girl', 'The Nights', 'The Other Side Of Paradise（天堂彼岸）', 'We Don\'t Talk Anymore'
 ];
 const SONG_ARTISTS = [
     '', '', '', '', '',
@@ -1473,7 +1477,11 @@ const SONG_ARTISTS = [
     'Shino', '薛之谦', '郑浩Z-Hao', 'DJ大大怪', '粉白噪音',
     '任然', '薛之谦', '郭静', '王艳薇', '王贰浪',
     '菲菲公主', '郭静', '杨丞琳', '马也_Crabbit',
-    '', '', '', ''
+    '', '', '', '',
+    'Pháo', 'ROSÉ & Bruno Mars', 'Darin', 'Kelly Clarkson',
+    'The Chainsmokers & Halsey', 'OneRepublic', 'Michita (ミチタ)', '陈冠希 & MC仁 & 厨房仔 & 应采儿', "Fool's Garden",
+    'Vicetone', 'Lady Gaga', 'Ed Sheeran', 'Hawk Nelson & Jonathan Steingard', 'DAISHI DANCE & Cécile Corbel',
+    '5 Seconds Of Summer', 'Olly Murs', 'Avicii', 'Glass Animals', 'Charlie Puth & Selena Gomez'
 ];
 
 /* ============================================================
@@ -1521,7 +1529,12 @@ function trackSrc(i) {
     const t = trackAt(i);
     if (!t) return (i + 1) + '.mp3';
     if (t.type === 'qiniu') return API_BASE + '/api/music-file?key=' + encodeURIComponent(t.src);
-    return t.src || ((i + 1) + '.mp3');
+    let src = t.src || ((i + 1) + '.mp3');
+    // FLAC 兼容：浏览器不支持 audio/flac 时，自动降级到同编号 .mp3
+    if (/\.flac(\?|#|$)/i.test(src) && !isFlacSupported()) {
+        src = src.replace(/\.flac(\?|#|$)/i, '.mp3$1');
+    }
+    return src;
 }
 function trackLrc(i) {
     const t = trackAt(i);
@@ -2404,6 +2417,23 @@ function resetCdTarget() {
 const songAudio = new Audio();
 songAudio.volume = 0.85;
 songAudio.preload = 'auto';
+
+/* ------------------------------------------------------------
+   FLAC 兼容：现代浏览器(Chrome/Edge/Firefox/Opera)原生支持 audio/flac，
+   Safari/旧版 iOS 不支持。站点曲目统一转成了 320kbps MP3 保证全兼容，
+   但若日后直接投放 .flac 文件，这里做能力检测并给出降级提示。
+   ------------------------------------------------------------ */
+function audioCanPlay(type) {
+    try { return songAudio.canPlayType(type); } catch (e) { return ''; }
+}
+function isFlacSupported() {
+    const r = audioCanPlay('audio/flac');
+    return r === 'probably' || r === 'maybe';
+}
+function isMp3Supported() {
+    const r = audioCanPlay('audio/mpeg');
+    return r === 'probably' || r === 'maybe';
+}
 let currentLyrics = [];
 let lyricLineElements = [];
 let currentLyricIndex = -1;
