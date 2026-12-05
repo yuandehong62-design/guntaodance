@@ -29,8 +29,24 @@ export async function onRequest(context) {
   }
 
   if (request.method === 'POST') {
+    let body = {};
+    try { body = await request.json(); } catch (e) {}
+    const opId = String(body.opId || '').trim().slice(0, 80);
+
+    // 幂等：恢复网络后补交时，同一个 opId 只计一次
+    if (opId) {
+      const seen = await COUNTERS.get('support:op:' + opId);
+      if (seen) {
+        const current = parseInt(await COUNTERS.get('support')) || 0;
+        return json({ ok: true, count: current, deduplicated: true });
+      }
+    }
+
     const count = (parseInt(await COUNTERS.get('support')) || 0) + 1;
     await COUNTERS.put('support', String(count));
+    if (opId) {
+      await COUNTERS.put('support:op:' + opId, '1', { expirationTtl: 60 * 60 * 24 * 30 });
+    }
     return json({ ok: true, count });
   }
 

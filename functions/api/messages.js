@@ -52,7 +52,7 @@ export async function onRequest(context) {
 
   if (request.method === 'GET') {
     const list = await MESSAGES.list({ limit: MAX_MESSAGES + 100 });
-    const keys = list.keys.map(k => k.name).sort().reverse(); // 新 → 旧
+    const keys = list.keys.map(k => k.name).filter(n => n.startsWith('msg:')).sort().reverse(); // 新 → 旧
     const messages = [];
     for (const name of keys.slice(0, MAX_MESSAGES)) {
       const item = await MESSAGES.get(name, 'json');
@@ -69,6 +69,13 @@ export async function onRequest(context) {
     const name = String(body.name || '').trim().slice(0, 16) || '匿名';
     const text = String(body.text || '').trim().slice(0, 200);
     if (!text) return json({ ok: false, error: 'empty message' }, 400);
+    const clientId = String(body.clientId || '').trim().slice(0, 80);
+
+    // 幂等：离线补交同一条留言时只保存一次
+    if (clientId) {
+      const cached = await MESSAGES.get('dedupe:' + clientId, 'json');
+      if (cached) return json({ ok: true, message: cached, deduplicated: true });
+    }
 
     const message = {
       name,
@@ -79,12 +86,16 @@ export async function onRequest(context) {
     };
     const key = 'msg:' + Date.now() + ':' + Math.random().toString(36).slice(2, 8);
     await MESSAGES.put(key, JSON.stringify(message));
+    if (clientId) {
+      await MESSAGES.put('dedupe:' + clientId, JSON.stringify(message), { expirationTtl: 60 * 60 * 24 * 30 });
+    }
 
-    // 超出上限时裁剪最旧的留言
+    // 超出上限时裁剪最旧的留言（去重键不参与计数）
     const all = await MESSAGES.list({ limit: 600 });
-    if (all.keys.length > MAX_MESSAGES) {
-      const sorted = all.keys.map(k => k.name).sort(); // 旧 → 新
-      const toDelete = sorted.slice(0, all.keys.length - MAX_MESSAGES);
+    const msgKeys = all.keys.map(k => k.name).filter(n => n.startsWith('msg:'));
+    if (msgKeys.length > MAX_MESSAGES) {
+      const sorted = msgKeys.sort(); // 旧 → 新
+      const toDelete = sorted.slice(0, msgKeys.length - MAX_MESSAGES);
       await Promise.all(toDelete.map(n => MESSAGES.delete(n)));
     }
     return json({ ok: true, message });

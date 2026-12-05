@@ -65,6 +65,15 @@ export async function onRequest(context) {
     if (!showId || !TYPES.includes(type) || !Number.isFinite(qty) || qty < 1) {
       return json({ ok: false, error: '参数错误' }, 400);
     }
+    const clientId = String(body.clientId || '').trim().slice(0, 80);
+
+    // 幂等：离线补交同一笔购票意向时只扣一次余票
+    if (clientId) {
+      const seen = await COUNTERS.get('stock:op:' + clientId, 'json');
+      if (seen && seen.stock) {
+        return json({ ok: true, stock: seen.stock, show: seen.stock[showId], deduplicated: true });
+      }
+    }
 
     const stock = await readStock(COUNTERS);
     if (!stock[showId]) {
@@ -75,6 +84,9 @@ export async function onRequest(context) {
     }
     stock[showId][type] -= qty;
     await COUNTERS.put('ticket_stock', JSON.stringify(stock));
+    if (clientId) {
+      await COUNTERS.put('stock:op:' + clientId, JSON.stringify({ stock }), { expirationTtl: 60 * 60 * 24 * 30 });
+    }
     return json({ ok: true, stock, show: stock[showId] });
   }
 

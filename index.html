@@ -56,8 +56,13 @@ body {
 .device-btn.btn-full:hover { transform: translateY(-2px); }
 .device-btn.btn-light { background: transparent; color: var(--ink-soft); border-color: var(--line-strong); }
 .device-btn.btn-light:hover { border-color: var(--ink-soft); color: var(--ink); }
+.dev-reselect { margin-top: 4px; background: none; border: none; color: var(--ink-faint); font-size: .76rem; cursor: pointer; text-decoration: underline; font-family: inherit; }
 
 .bg-layer { position:fixed; inset:0; z-index:-2; pointer-events:none; background: radial-gradient(circle at 18% 12%, var(--blue-glow), transparent 42%), radial-gradient(circle at 84% 18%, var(--violet-glow), transparent 46%), radial-gradient(circle at 50% 100%, var(--pink-glow), transparent 52%), linear-gradient(162deg, var(--bg-0) 0%, var(--bg-1) 52%, var(--bg-2) 100%); transition:background .6s ease; }
+/* 可替换背景：目录下存在 Backdrop.jpg 时自动启用，否则保留原渐变 */
+.bg-backdrop { position:fixed; inset:0; z-index:-2; pointer-events:none; background:url('Backdrop.jpg') center/cover no-repeat; opacity:0; transition:opacity .6s ease; }
+.bg-backdrop.on { opacity:.78; }
+body[data-dark="true"] .bg-backdrop.on { opacity:.42; }
 .bg-noise { position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.28; mix-blend-mode:multiply; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E"); background-size:180px 180px; }
 .petal-layer { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
 .petal { position:absolute; top:-40px; border-radius:60% 0 60% 0; background:linear-gradient(135deg, rgba(255,255,255,.9), var(--blue-soft)); opacity:0; animation:fall linear infinite; }
@@ -103,30 +108,6 @@ body.cute .topbar { background:rgba(255,245,251,0.78); }
 .pick-num { font-family:var(--serif); font-size:1.7rem; color:var(--blue); letter-spacing:.06em; line-height:1; }
 .pick-name { font-size:.88rem; color:var(--ink); letter-spacing:.08em; }
 
-/* 歌词滚动面板 */
-.lyrics-box {
-    margin-top: 30px; background: var(--paper); border: 1px solid var(--line);
-    border-radius: 20px; padding: 30px 20px; height: 200px;
-    overflow: hidden; position: relative; box-shadow: var(--shadow-soft);
-    text-align: center; display: flex; flex-direction: column; justify-content: center;
-}
-.lyrics-box::before, .lyrics-box::after {
-    content: ''; position: absolute; left: 0; right: 0; height: 60px; pointer-events: none; z-index: 2;
-}
-.lyrics-box::before { top: 0; background: linear-gradient(to bottom, var(--paper-solid), transparent); }
-.lyrics-box::after { bottom: 0; background: linear-gradient(to top, var(--paper-solid), transparent); }
-.lyrics-list { transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-.lyric-line {
-    font-family: var(--serif); font-size: 1rem;
-    color: var(--ink-faint); padding: 12px 0;
-    transition: all 0.3s ease; opacity: 0.6;
-}
-.lyric-line.active {
-    font-size: 1.25rem; font-weight: bold;
-    color: var(--blue); opacity: 1;
-    text-shadow: 0 0 15px var(--blue-glow);
-    transform: scale(1.05);
-}
 
 /* Folia 嵌入与全屏按钮 */
 .folia-container {
@@ -492,19 +473,6 @@ body[data-theme="sunset"] { --blue:#e0854a; --blue-soft:#f7cfae; --blue-glow:rgb
 @keyframes pulseCard { 0% { box-shadow:0 0 0 0 var(--blue-glow); } 70% { box-shadow:0 0 0 12px rgba(95,143,208,0); } 100% { box-shadow:0 0 0 0 rgba(95,143,208,0); } }
 .pick-card.locate-pulse { animation:pulseCard 1.15s ease 2; }
 
-/* ===== 新功能：歌词工具栏 + 字号调节 ===== */
-.lyrics-tools { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
-.lyrics-tools-label { font-size:.66rem; letter-spacing:.12em; color:var(--ink-faint); }
-.lyrics-font-btn { width:30px; height:30px; border-radius:50%; border:1px solid var(--line-strong); background:rgba(255,255,255,.6); color:var(--ink-soft); cursor:pointer; font-size:.82rem; font-weight:700; transition:all .3s ease; font-family:inherit; }
-.lyrics-font-btn:hover { border-color:var(--blue); color:var(--blue); box-shadow:0 0 12px var(--blue-glow); }
-.lyrics-ai-btn { height:30px; padding:0 14px; border-radius:15px; border:1px solid var(--line-strong); background:linear-gradient(135deg,var(--blue-soft),var(--violet)); color:#fff; cursor:pointer; font-size:.78rem; font-weight:700; letter-spacing:.02em; transition:all .3s ease; font-family:inherit; }
-.lyrics-ai-btn:hover { box-shadow:0 0 14px var(--violet-glow); transform:translateY(-1px); }
-.lyrics-ai-btn.loading { opacity:.6; pointer-events:none; }
-.lyrics-hint { font-size:.64rem; color:var(--ink-faint); letter-spacing:.04em; }
-.lyric-line { cursor:pointer; font-size:var(--lyrics-font, 1rem); }
-.lyric-line.active { font-size:calc(var(--lyrics-font, 1rem) * 1.25); }
-.lyric-line:hover { opacity:0.9; }
-
 /* ===== 新功能：迷你悬浮播放器 ===== */
 .mini-player { position:fixed; left:50%; bottom:18px; z-index:990; display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--paper-solid); border:1px solid var(--line-strong); border-radius:999px; box-shadow:var(--shadow); transform:translateX(-50%) translateY(140%); opacity:0; pointer-events:none; transition:transform .45s cubic-bezier(.25,.8,.25,1), opacity .3s ease; max-width:calc(100vw - 26px); }
 .mini-player.show { transform:translateX(-50%) translateY(0); opacity:1; pointer-events:auto; }
@@ -562,8 +530,7 @@ body[data-dark="true"] .pick-search,
 body[data-dark="true"] .pb-btn,
 body[data-dark="true"] .msg-input,
 body[data-dark="true"] .msg-react,
-body[data-dark="true"] .venue-cal,
-body[data-dark="true"] .lyrics-font-btn { background:rgba(255,255,255,0.06); }
+body[data-dark="true"] .venue-cal { background:rgba(255,255,255,0.06); }
 body[data-dark="true"] .back-top { background:rgba(22,30,50,0.88); }
 body[data-dark="true"] .gallery-item { background:linear-gradient(160deg,rgba(255,255,255,0.06),var(--bg-1)); }
 body[data-dark="true"] .footer-powered span { background:rgba(255,255,255,0.06); }
@@ -582,6 +549,129 @@ body[data-dark="true"] .toolbox { background:var(--paper-solid); }
 .pb-rating .star.on { color:#f5b301; text-shadow:0 0 10px rgba(245,179,1,.5); }
 .pb-btn { position:relative; }
 .pb-btn[data-count]:after { content:attr(data-count); position:absolute; top:-4px; right:-4px; min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:#e0608f; color:#fff; font-size:.6rem; line-height:16px; text-align:center; }
+.pb-btn.pb-feature-on { border-color:var(--blue); color:var(--blue); box-shadow:0 0 14px var(--blue-glow); }
+.pb-btn.pb-rate { width:auto; min-width:48px; padding:0 8px; border-radius:19px; font-size:.72rem; font-weight:700; }
+
+/* ===== 离线状态 / 同步中心 ===== */
+.sync-dock { position:fixed; left:18px; bottom:22px; z-index:9000; display:flex; align-items:center; gap:8px; max-width:min(330px,calc(100vw - 36px)); padding:9px 14px; border:1px solid var(--line-strong); border-radius:999px; background:var(--paper); backdrop-filter:blur(12px); box-shadow:var(--shadow-soft); color:var(--ink-soft); font-size:.72rem; cursor:pointer; transition:all .25s ease; }
+.sync-dock:hover { color:var(--blue); border-color:var(--blue); box-shadow:0 0 18px var(--blue-glow); }
+.sync-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; background:#7bc47f; box-shadow:0 0 9px rgba(123,196,127,.65); }
+.sync-dock[data-state="offline"] .sync-dot { background:#e6a23c; box-shadow:0 0 9px rgba(230,162,60,.7); }
+.sync-dock[data-state="checking"] .sync-dot { background:#8aa4d4; box-shadow:0 0 9px rgba(138,164,212,.7); animation:syncPulse 1.2s infinite; }
+@keyframes syncPulse { 0%,100% { opacity:1; } 50% { opacity:.35; } }
+.sync-text { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.offline-pick-hint { margin:10px 0 0; padding:9px 14px; border:1px dashed var(--line-strong); border-radius:12px; color:var(--ink-soft); font-size:.76rem; background:var(--paper); }
+.msg-pending { margin-left:8px; padding:1px 7px; border-radius:999px; background:rgba(230,162,60,.16); color:#d98a1f; font-size:.62rem; white-space:nowrap; }
+.msg-offline-banner { padding:9px 12px; margin-bottom:12px; border-radius:10px; border:1px solid var(--line); background:var(--paper); color:var(--ink-faint); font-size:.72rem; }
+.sync-list-item { padding:11px 12px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; }
+.sync-list-head { display:flex; justify-content:space-between; gap:10px; align-items:center; font-size:.8rem; color:var(--ink); }
+.sync-list-meta { font-size:.68rem; color:var(--ink-faint); margin-top:4px; word-break:break-all; }
+.sync-tag { padding:2px 8px; border-radius:999px; font-size:.64rem; background:rgba(95,143,208,.16); color:var(--blue); white-space:nowrap; }
+.sync-tag.failed { background:rgba(224,96,143,.16); color:#d9568a; }
+.sync-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.sync-mini-btn { padding:6px 12px; border:1px solid var(--line-strong); border-radius:999px; background:transparent; color:var(--ink-soft); cursor:pointer; font-size:.7rem; transition:all .25s ease; }
+.sync-mini-btn:hover { border-color:var(--blue); color:var(--blue); }
+.sync-mini-btn.danger:hover { border-color:#d9568a; color:#d9568a; }
+.note-item { padding:10px 12px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; }
+.note-time { display:inline-block; padding:1px 8px; margin-right:8px; border-radius:999px; background:rgba(95,143,208,.16); color:var(--blue); font-size:.66rem; font-weight:700; }
+.note-text { font-size:.8rem; color:var(--ink); white-space:pre-wrap; word-break:break-word; }
+.note-foot { display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-size:.66rem; color:var(--ink-faint); }
+.notes-input { width:100%; min-height:88px; padding:10px 12px; border:1px solid var(--line-strong); border-radius:12px; background:rgba(255,255,255,.5); color:var(--ink); font-family:var(--sans); font-size:.82rem; resize:vertical; }
+body[data-dark="true"] .notes-input { background:rgba(255,255,255,.06); }
+.backup-info { font-size:.74rem; color:var(--ink-faint); line-height:1.7; margin:10px 0 4px; }
+
+/* ===== 液态玻璃 v2（折射 + 鼠标跟随高光 + 边缘厚度，零外部依赖，离线可用） ===== */
+.lg-host { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
+.liquid-glass {
+    --lg-mx:50%; --lg-my:0%;
+    position:relative;
+    background:
+        radial-gradient(140% 120% at var(--lg-mx) var(--lg-my), rgba(255,255,255,.30) 0%, rgba(255,255,255,.10) 28%, transparent 55%),
+        radial-gradient(110% 80% at 0% 0%, rgba(95,143,208,.16) 0%, transparent 48%),
+        radial-gradient(110% 80% at 100% 100%, rgba(154,134,200,.18) 0%, transparent 48%),
+        linear-gradient(155deg,rgba(255,255,255,var(--lg-alpha-top,.10)) 0%,rgba(255,255,255,var(--lg-alpha-mid,.07)) 46%,rgba(255,255,255,var(--lg-alpha-bottom,.035)) 100%);
+    border:1px solid rgba(255,255,255,.58);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.96),
+        inset 1px 0 0 rgba(255,255,255,.30),
+        inset -1px 0 0 rgba(154,134,200,.16),
+        inset 0 -16px 32px rgba(95,143,208,.10),
+        0 3px 8px rgba(30,45,75,.07),
+        0 18px 48px rgba(30,45,75,.17);
+    backdrop-filter:blur(var(--lg-blur,16px)) saturate(1.9) brightness(1.08);
+    -webkit-backdrop-filter:blur(var(--lg-blur,16px)) saturate(1.9) brightness(1.08);
+}
+/* 玻璃厚度：顶部/底部边缘光泽 */
+.liquid-glass::before {
+    content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(to bottom, rgba(255,255,255,.26) 0%, transparent 10%, transparent 90%, rgba(255,255,255,.12) 100%);
+    opacity:.85;
+}
+.liquid-glass::after {
+    content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(112deg,transparent 18%,rgba(255,255,255,.30) 42%,rgba(255,255,255,.06) 55%,transparent 78%);
+    background-size:240% 100%; opacity:.65; animation:lgFlow 9s linear infinite;
+}
+@keyframes lgFlow { 0% { background-position:150% 0; } 100% { background-position:-70% 0; } }
+@supports (backdrop-filter: url("#lgRefract")) {
+    .liquid-glass { backdrop-filter:blur(var(--lg-blur,16px)) saturate(1.9) brightness(1.08) url(#lgRefract); }
+}
+body[data-dark="true"] .liquid-glass {
+    background:
+        radial-gradient(140% 120% at var(--lg-mx) var(--lg-my), rgba(255,255,255,.10) 0%, rgba(255,255,255,.03) 32%, transparent 58%),
+        linear-gradient(155deg,rgba(255,255,255,.065),rgba(255,255,255,.022));
+    border-color:rgba(255,255,255,.22);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.42),
+        inset 1px 0 0 rgba(255,255,255,.10),
+        inset -1px 0 0 rgba(255,255,255,.05),
+        inset 0 -14px 28px rgba(255,255,255,.03),
+        0 18px 48px rgba(0,0,0,.34);
+}
+body[data-dark="true"] .liquid-glass::before { opacity:.4; }
+.pick-card.liquid-glass {
+    background:
+        radial-gradient(140% 120% at var(--lg-mx) var(--lg-my), rgba(255,255,255,.34) 0%, rgba(255,255,255,.10) 30%, transparent 56%),
+        radial-gradient(110% 80% at 0% 0%, rgba(95,143,208,.18) 0%, transparent 50%),
+        radial-gradient(110% 80% at 100% 100%, rgba(154,134,200,.20) 0%, transparent 50%),
+        linear-gradient(150deg,rgba(255,255,255,.20),rgba(255,255,255,.06));
+    border-color:rgba(255,255,255,.6);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.95),
+        inset 1px 0 0 rgba(255,255,255,.26),
+        inset -1px -1px 0 rgba(154,134,200,.20),
+        inset 0 -14px 28px rgba(95,143,208,.10),
+        0 12px 30px rgba(30,45,75,.16);
+}
+.pick-card.liquid-glass.active {
+    background:
+        radial-gradient(140% 120% at var(--lg-mx) var(--lg-my), rgba(255,255,255,.28) 0%, transparent 50%),
+        linear-gradient(150deg,rgba(95,143,208,.34),rgba(154,134,200,.20));
+    border-color:var(--blue);
+    box-shadow:0 0 22px var(--blue-glow), inset 0 1px 0 rgba(255,255,255,.78);
+}
+body[data-dark="true"] .pick-card.liquid-glass {
+    background:
+        radial-gradient(140% 120% at var(--lg-mx) var(--lg-my), rgba(255,255,255,.11) 0%, transparent 52%),
+        linear-gradient(150deg,rgba(255,255,255,.075),rgba(255,255,255,.018));
+}
+@media (prefers-reduced-motion: reduce) { .liquid-glass::after { animation: none; } }
+
+/* 右上角液态玻璃调节面板 */
+.glass-pill { border-color: rgba(255,255,255,.5); }
+.glass-pop { position:fixed; top:62px; right:22px; z-index:401; width:272px; padding:16px; border-radius:18px; background:rgba(255,255,255,.62); border:1px solid rgba(255,255,255,.62); backdrop-filter:blur(18px) saturate(1.6); -webkit-backdrop-filter:blur(18px) saturate(1.6); box-shadow:0 18px 48px rgba(30,45,75,.24); display:none; }
+.glass-pop.open { display:block; animation:fadeInUp .25s ease; }
+.glass-pop h4 { margin:0 0 12px; font-size:.9rem; color:var(--ink); }
+.glass-row { display:flex; align-items:center; gap:8px; margin-bottom:11px; font-size:.74rem; color:var(--ink-soft); }
+.glass-row > span { width:32px; flex-shrink:0; }
+.glass-row input[type=range] { flex:1; min-width:0; accent-color:var(--blue); }
+.glass-row b { width:38px; text-align:right; font-weight:600; color:var(--ink); font-size:.7rem; }
+.glass-switch { margin-left:auto; padding:4px 12px; border-radius:999px; border:1px solid var(--line-strong); background:transparent; color:var(--ink-soft); font-size:.7rem; cursor:pointer; font-family:inherit; }
+.glass-switch.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+.glass-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+.glass-actions .pill { padding:6px 12px; font-size:.72rem; }
+body[data-dark="true"] .glass-pop { background:rgba(20,26,46,.66); border-color:rgba(255,255,255,.14); }
+body.lite-mode #glassBtn, body.lite-mode #toolGlass, body.lite-mode .glass-pop { display:none !important; }
 .queue-mark { position:absolute; top:6px; right:6px; z-index:2; font-size:.74rem; opacity:0; transition:opacity .25s ease; cursor:pointer; }
 .pick-card:hover .queue-mark { opacity:1; }
 .queue-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; }
@@ -608,7 +698,7 @@ body[data-dark="true"] .toolbox { background:var(--paper-solid); }
 .stat-count { font-size:.72rem; color:var(--ink-soft); flex-shrink:0; }
 .stat-foot { font-size:.68rem; color:var(--ink-faint); margin-top:16px; text-align:center; letter-spacing:.04em; }
 
-/* ===== 歌词海报 ===== */
+/* ===== 歌曲海报 ===== */
 .poster-canvas { width:100%; max-width:360px; border-radius:16px; box-shadow:var(--shadow); display:block; margin:0 auto; background:var(--bg-1); }
 .poster-actions { display:flex; justify-content:center; gap:12px; margin-top:16px; }
 
@@ -675,14 +765,16 @@ body[data-dark="true"] .toolbox { background:var(--paper-solid); }
 
 <div class="device-modal hidden" id="deviceModal">
     <div class="modal-box">
-        <h3 id="devTitle">检测到移动设备</h3>
-        <p id="devDesc">为了给您提供最佳体验，请选择访问模式。</p>
-        <button class="device-btn btn-full" onclick="chooseDeviceMode('pc')" id="devBtnPc">访问完整版</button>
-        <button class="device-btn btn-light" onclick="chooseDeviceMode('mobile')" id="devBtnMobile">访问轻量版 (无音乐)</button>
+        <h3 id="devTitle">选择访问模式</h3>
+        <p id="devDesc">完全版包含全部功能；轻量版仅去掉液态玻璃与 Folia 音乐空间，其余功能完全一致。</p>
+        <button class="device-btn btn-full" onclick="chooseDeviceMode('pc')" id="devBtnPc">完全版（全部功能）</button>
+        <button class="device-btn btn-light" onclick="chooseDeviceMode('mobile')" id="devBtnMobile">轻量版（无液态玻璃 / Folia）</button>
+        <button class="dev-reselect" id="devReselect" onclick="showDeviceModal()">随时可在右上角切换版本</button>
     </div>
 </div>
 
 <div class="bg-layer"></div>
+<div class="bg-backdrop" id="bgBackdrop"></div>
 <div class="bg-noise"></div>
 <div class="petal-layer" id="petalLayer"></div>
 
@@ -711,11 +803,25 @@ body[data-dark="true"] .toolbox { background:var(--paper-solid); }
             <button class="pill" id="skinBtn" onclick="toggleSkin()">可爱风</button>
             <button class="pill" id="themeBtn" onclick="toggleThemePop(event)" title="切换主题配色">🎨</button>
             <button class="pill" id="darkBtn" onclick="toggleDark()" title="暗色模式">🌙</button>
+            <button class="pill" id="glassBtn" onclick="toggleGlassPanel(event)" title="液态玻璃调节">🫧</button>
+            <button class="pill" id="modeBtn" onclick="showDeviceModal()" title="切换完全版 / 轻量版">🔀</button>
             <button class="pill" id="checkinBtn" onclick="openCheckin()" title="每日打卡签到">🎁 签到</button>
             <a class="pill pill-solid" href="index-old.html" id="btnHome">返回主站</a>
         </div>
     </div>
 </header>
+
+<div class="glass-pop" id="glassPop">
+    <h4>🫧 液态玻璃调节</h4>
+    <div class="glass-row"><span>启用</span><button class="glass-switch on" id="lgSwitch" onclick="toggleLiquidGlass()">开</button></div>
+    <div class="glass-row"><span>透度</span><input type="range" id="lgAlpha" min="20" max="100" value="72" oninput="setGlassCfg('alpha', this.value)"><b id="lgAlphaVal">72%</b></div>
+    <div class="glass-row"><span>模糊</span><input type="range" id="lgBlur" min="0" max="30" value="16" oninput="setGlassCfg('blur', this.value)"><b id="lgBlurVal">16px</b></div>
+    <div class="glass-row"><span>液态</span><input type="range" id="lgRefract" min="0" max="48" value="32" oninput="setGlassCfg('refract', this.value)"><b id="lgRefractVal">32</b></div>
+    <div class="glass-actions">
+        <button class="pill" onclick="resetGlassCfg()">重置</button>
+        <button class="pill pill-solid" onclick="closeGlassPanel()">完成</button>
+    </div>
+</div>
 
 <section class="hero" id="home">
     <div class="hero-inner">
@@ -735,22 +841,8 @@ body[data-dark="true"] .toolbox { background:var(--paper-solid); }
         <input type="text" class="pick-search" id="pickSearch" placeholder="搜索歌名…" oninput="filterPick(this.value)">
         <button class="pill" id="favFilterBtn" onclick="toggleFavFilter()">只看收藏</button>
     </div>
+    <p class="offline-pick-hint hidden" id="offlinePickHint">离线模式：仅显示可本地播放的曲目，云端远程曲目已暂时隐藏。</p>
     <div class="pick-grid" id="pickGrid"></div>
-    
-    <!-- 歌词滚动显示框 -->
-    <div class="lyrics-box" id="lyricsBox">
-        <div class="lyrics-tools">
-            <span class="lyrics-tools-label" id="lyricsToolsLabel">歌词字号</span>
-            <button class="lyrics-font-btn" onclick="setLyricsFont(-1)" title="缩小">A−</button>
-            <button class="lyrics-font-btn" onclick="setLyricsFont(0)" title="恢复默认">A</button>
-            <button class="lyrics-font-btn" onclick="setLyricsFont(1)" title="放大">A+</button>
-            <button class="lyrics-ai-btn" id="aiLyricsBtn" onclick="aiFetchLyrics()" title="用 AI 识别/生成当前歌曲歌词">🤖 AI 歌词</button>
-            <span class="lyrics-hint" id="lyricsHint">点击歌词可跳转</span>
-        </div>
-        <div class="lyrics-list" id="lyricsList">
-            <div class="lyric-line active">点击上方卡片播放音乐并加载歌词</div>
-        </div>
-    </div>
 
     <!-- 播放器控制栏 -->
     <div class="player-bar">
@@ -773,9 +865,12 @@ body[data-dark="true"] .toolbox { background:var(--paper-solid); }
             <button class="pb-btn" id="pbSleepBtn" onclick="toggleSleepPop(event)" title="定时关闭">⏰</button>
             <span class="pb-sep"></span>
             <button class="pb-btn" id="pbModeBtn" onclick="cyclePlayMode()" title="播放模式">▶️</button>
+            <button class="pb-btn pb-rate" id="pbRateBtn" onclick="cyclePlaybackRate()" title="播放速度">1.0×</button>
+            <button class="pb-btn" id="pbABBtn" onclick="cycleABLoop()" title="A-B 段落循环">A↔B</button>
             <button class="pb-btn" id="pbQueueBtn" onclick="openQueue()" title="播放队列">📜</button>
+            <button class="pb-btn" id="pbNoteBtn" onclick="openPracticeNotes()" title="练习笔记">📝</button>
             <button class="pb-btn" onclick="openStats()" title="听歌统计">📊</button>
-            <button class="pb-btn" onclick="openPoster()" title="歌词海报">🖼</button>
+            <button class="pb-btn" onclick="openPoster()" title="歌曲海报">🖼</button>
         </div>
         <div class="pb-row3">
             <span class="pb-time" id="pbTime">0:00</span>
@@ -1119,8 +1214,12 @@ body[data-dark="true"] .toolbox { background:var(--paper-solid); }
     <button class="toolbox-item" onclick="toggleFullViz()"><span>🎵</span>全屏可视化</button>
     <button class="toolbox-item" onclick="openQueue()"><span>📜</span>播放队列</button>
     <button class="toolbox-item" onclick="openStats()"><span>📊</span>听歌统计</button>
-    <button class="toolbox-item" onclick="openPoster()"><span>🖼</span>歌词海报</button>
+    <button class="toolbox-item" onclick="openPoster()"><span>🖼</span>歌曲海报</button>
     <button class="toolbox-item" onclick="openCheckin()"><span>🎁</span>每日签到</button>
+    <button class="toolbox-item" onclick="openSyncCenter()"><span>🔄</span>同步中心</button>
+    <button class="toolbox-item" onclick="openBackup()"><span>💾</span>数据备份</button>
+    <button class="toolbox-item" onclick="openPracticeNotes()"><span>📝</span>练习笔记</button>
+    <button class="toolbox-item" id="toolGlass" onclick="toggleLiquidGlass()"><span>🫧</span>液态玻璃</button>
 </div>
 
 <div class="modal-overlay" id="queueModal">
@@ -1144,7 +1243,7 @@ body[data-dark="true"] .toolbox { background:var(--paper-solid); }
 <div class="modal-overlay" id="posterModal">
     <div class="modal-dialog" style="max-width:440px;text-align:center;">
         <button class="modal-close" onclick="closePoster()">✕</button>
-        <h3 class="modal-title">歌词海报</h3>
+        <h3 class="modal-title">歌曲海报</h3>
         <p class="modal-sub">把此刻的心情分享出去</p>
         <canvas class="poster-canvas" id="posterCanvas" width="800" height="1200"></canvas>
         <div class="poster-actions">
@@ -1162,6 +1261,51 @@ body[data-dark="true"] .toolbox { background:var(--paper-solid); }
     </div>
 </div>
 
+<!-- 离线状态条：点击打开同步中心 -->
+<div class="sync-dock" id="syncDock" data-state="checking" role="button" tabindex="0" onclick="openSyncCenter()" onkeydown="if(event.key==='Enter')openSyncCenter()">
+    <span class="sync-dot"></span><span class="sync-text" id="syncText">正在检测云端…</span>
+</div>
+
+<div class="modal-overlay" id="syncModal">
+    <div class="modal-dialog" style="max-width:560px;">
+        <button class="modal-close" onclick="closeSyncCenter()">✕</button>
+        <h3 class="modal-title">同步中心</h3>
+        <p class="modal-sub" id="syncSummary">查看离线状态、歌单快照与待同步操作</p>
+        <div id="syncContent"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="backupModal">
+    <div class="modal-dialog" style="max-width:520px;">
+        <button class="modal-close" onclick="closeBackup()">✕</button>
+        <h3 class="modal-title">数据备份与恢复</h3>
+        <p class="modal-sub">把收藏、队列、订单、笔记等本地数据导出成 JSON</p>
+        <p class="backup-info">备份只包含本机数据，不含云端歌单与留言。恢复会覆盖同名项目，建议先导出当前数据。</p>
+        <div class="sync-actions">
+            <button class="pill pill-solid" onclick="exportBackup()">⬇ 导出备份</button>
+            <button class="pill" onclick="document.getElementById('backupFile').click()">⬆ 从文件恢复</button>
+            <input type="file" id="backupFile" accept="application/json,.json" class="hidden" onchange="importBackup(this)">
+        </div>
+        <div id="backupResult" style="margin-top:14px;font-size:.76rem;color:var(--ink-soft);"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="notesModal">
+    <div class="modal-dialog" style="max-width:560px;">
+        <button class="modal-close" onclick="closePracticeNotes()">✕</button>
+        <h3 class="modal-title">练习笔记</h3>
+        <p class="modal-sub" id="notesSub">给当前曲目记录练习要点，点击时间点可跳转</p>
+        <textarea class="notes-input" id="noteInput" placeholder="例如：副歌第 2 拍要快半拍进场…"></textarea>
+        <div class="sync-actions">
+            <button class="pill pill-solid" onclick="addPracticeNote(true)">📍 记录当前时间点</button>
+            <button class="pill" onclick="addPracticeNote(false)">✍ 只记笔记</button>
+        </div>
+        <div id="notesList" style="margin-top:16px;"></div>
+    </div>
+</div>
+
+<!-- 离线种子快照：本地 file:// 打开时也能读到最后一次成功同步的云端数据 -->
+<script src="data/offline-seed.js"></script>
 <script>
 /* ============================================================
    多语言字典 (中/日)
@@ -1190,7 +1334,7 @@ const i18n = {
         jumpFolia: '前往 Folia 音乐空间', jumpNav: '前往导航页', jumpTrade: '前往国际卤蛋贸易有限公司', jumpMain: '前往主页',
         footerCopy: '棍涛舞团---成员Show--蔡顺毅',
         audioTitle: '需要您的允许', audioDesc: '浏览器拦截了自动播放。点击下方按钮，允许播放音乐。', audioYes: '允许播放', audioNo: '暂不播放',
-        devTitle: '检测到移动设备', devDesc: '为了给您提供最佳体验，请选择访问模式。', devBtnPc: '访问完整版', devBtnMobile: '访问轻量版 (无音乐)',
+        devTitle: '选择访问模式', devDesc: '完全版包含全部功能；轻量版仅去掉液态玻璃与 Folia 音乐空间，其余功能完全一致。', devBtnPc: '完全版（全部功能）', devBtnMobile: '轻量版（无液态玻璃 / Folia）',
         priceNormal: '普通票', pricePremium: '高级票', priceVip: 'VIP看台', amount: '数量：',
         payNotice: '此支付选项不会扣取您一分钱，仅供项目展示',
         secretBtn: 'Welcome To North Korea',
@@ -1229,7 +1373,7 @@ const i18n = {
         jumpFolia: 'Folia音楽スペースへ', jumpNav: 'ナビページへ', jumpTrade: '国際味付け卵貿易株式会社へ', jumpMain: 'メインサイトへ',
         footerCopy: 'Gun Tao Troupe---メンバーSHOW--Cai Shunyi',
         audioTitle: '許可が必要です', audioDesc: 'ブラウザが自動再生をブロックしました。下のボタンをクリックして音楽の再生を許可してください。', audioYes: '再生を許可', audioNo: '後で',
-        devTitle: 'モバイルデバイスを検出', devDesc: '最高の体験を提供するため、アクセスモードを選択してください。', devBtnPc: 'フルバージョン', devBtnMobile: 'ライトバージョン (音楽なし)',
+        devTitle: 'アクセスモードを選択', devDesc: 'フルバージョンは全機能を搭載。ライトバージョンはリキッドグラスと Folia 音楽スペースのみを省き、それ以外は同一です。', devBtnPc: 'フルバージョン（全機能）', devBtnMobile: 'ライトバージョン（グラス / Folia なし）',
         priceNormal: '一般チケット', pricePremium: 'プレミアムチケット', priceVip: 'VIPスタンド', amount: '数量：',
         payNotice: 'この支払いオプションは1円も請求しません。デモ用です。',
         secretBtn: '隠し彩蛋',
@@ -1268,7 +1412,7 @@ const i18n = {
         jumpFolia: 'Folia 음악 공간으로', jumpNav: '네비 페이지로', jumpTrade: '국제 훈제계란 무역 유한회사로', jumpMain: '메인 사이트로',
         footerCopy: '군타오 무용단---멤버SHOW--차이순이',
         audioTitle: '허가가 필요합니다', audioDesc: '브라우저가 자동 재생을 차단했습니다. 아래 버튼을 클릭하여 음악 재생을 허용하세요.', audioYes: '재생 허용', audioNo: '나중에',
-        devTitle: '모바일 기기가 감지되었습니다', devDesc: '최상의 경험을 위해 접속 모드를 선택하세요.', devBtnPc: '전체 버전', devBtnMobile: '라이트 버전 (음악 없음)',
+        devTitle: '접속 모드 선택', devDesc: '전체 버전은 모든 기능을 포함합니다. 라이트 버전은 리퀴드 글래스와 Folia 음악 공간만 제외하고 나머지는 동일합니다.', devBtnPc: '전체 버전（전체 기능）', devBtnMobile: '라이트 버전（글래스 / Folia 없음）',
         priceNormal: '일반 티켓', pricePremium: '프리미엄 티켓', priceVip: 'VIP 스탠드', amount: '수량：',
         payNotice: '이 결제 옵션은 1원도 청구하지 않습니다. 데모용입니다.',
         secretBtn: 'Welcome To North Korea',
@@ -1307,31 +1451,47 @@ const CLOUD_ENABLED = true; // 云端留言/应援是否启用
 /* ============================================================
    设备检测与选择
    ============================================================ */
+function isLiteMode() { return deviceMode === 'mobile'; }
+
 function checkDevice() {
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
     const savedMode = sessionStorage.getItem('csy_device_mode');
-    if (savedMode) {
+    if (savedMode === 'pc' || savedMode === 'mobile') {
         deviceMode = savedMode;
         applyDeviceMode();
         return;
     }
-    if (isMobile) document.getElementById('deviceModal').classList.remove('hidden');
+    // 所有设备（桌面与移动）首次进入都弹出选择，不再按 UA 判断
+    showDeviceModal();
+}
+
+function showDeviceModal() {
+    const modal = document.getElementById('deviceModal');
+    if (modal) modal.classList.remove('hidden');
 }
 
 function chooseDeviceMode(mode) {
-    deviceMode = mode;
-    sessionStorage.setItem('csy_device_mode', mode);
-    document.getElementById('deviceModal').classList.add('hidden');
+    deviceMode = (mode === 'mobile') ? 'mobile' : 'pc';
+    try { sessionStorage.setItem('csy_device_mode', deviceMode); } catch (e) {}
+    const modal = document.getElementById('deviceModal');
+    if (modal) modal.classList.add('hidden');
     applyDeviceMode();
+    toast(deviceMode === 'mobile' ? '已切换到轻量版（无液态玻璃 / Folia）' : '已切换到完全版（全部功能）');
 }
 
 function applyDeviceMode() {
+    const lite = isLiteMode();
+    document.body.classList.toggle('lite-mode', lite);
     const foliaSection = document.getElementById('music-space');
-    if (deviceMode === 'mobile') {
-        foliaSection.classList.add('hidden');
-    } else {
-        foliaSection.classList.remove('hidden');
+    if (foliaSection) foliaSection.classList.toggle('hidden', lite);
+    const foliaJump = document.getElementById('jumpFolia');
+    if (foliaJump) {
+        const item = foliaJump.closest('.jump-item') || foliaJump;
+        item.classList.toggle('hidden', lite);
     }
+    // 轻量版强制关闭液态玻璃；其余功能保持不变
+    if (lite && typeof applyLiquidGlass === 'function') applyLiquidGlass(false);
+    if (!lite && typeof applyLiquidGlass === 'function' && glassCfg.on) applyLiquidGlass(true);
+    if (typeof renderPick === 'function') renderPick();
 }
 
 /* ============================================================
@@ -1494,6 +1654,17 @@ const SONG_ARTISTS = [
    ============================================================ */
 let MUSIC_LIST = null;
 const MUSIC_CACHE_KEY = 'csy_music_cache';
+const MUSIC_SNAPSHOT_KEY = 'csy_music_snapshot_v2';
+const MSG_SNAPSHOT_KEY = 'csy_messages_snapshot';
+const STOCK_SNAPSHOT_KEY = 'csy_stock_snapshot';
+const PENDING_KEY = 'csy_pending_ops';
+const NOTES_KEY = 'csy_practice_notes';
+
+/* 离线状态：checking | online | offline
+   歌单以最后一次成功拉取的 /api/music 快照为准，本地文件模式强制 offline。 */
+let NET_STATE = 'checking';
+let LAST_SYNC_AT = 0;
+let SYNC_NOTE = '';
 
 function builtinTracks() {
     return SONG_NAMES.map((name, i) => ({
@@ -1501,12 +1672,28 @@ function builtinTracks() {
         name: name,
         artist: SONG_ARTISTS[i] || '',
         src: (i + 1) + '.mp3',
-        type: 'repo',
-        lrc: (i + 1) + '.lrc'
+        type: 'repo'
     }));
+}
+/* 离线时只保留站点内可直接播放的曲目；没有可用本地曲目时退回内置清单，
+   保证点播页永不空白。云端远程曲目不会被当作可播源。 */
+function isLocalPlayableTrack(t) {
+    if (!t || t.type === 'qiniu') return false;
+    const src = String(t.src || '').trim();
+    if (!src) return false;
+    if (/^(https?:)?\/\//i.test(src) || /^(data|blob):/i.test(src)) return false;
+    return /\.(mp3|m4a|mp4|m4b|aac|ogg|oga|opus|wav|wave|flac|webm|aiff|aif|alac|wma)(\?|#|$)/i.test(src);
+}
+function offlineTracks() {
+    const list = (MUSIC_LIST && MUSIC_LIST.length) ? MUSIC_LIST : builtinTracks();
+    const local = list.filter(isLocalPlayableTrack);
+    return local.length ? local : builtinTracks();
 }
 function currentTracks() {
     return (MUSIC_LIST && MUSIC_LIST.length) ? MUSIC_LIST : builtinTracks();
+}
+function isTrackAvailableOffline(i) {
+    return NET_STATE !== 'offline' || isLocalPlayableTrack(trackAt(i));
 }
 function trackCount() { return currentTracks().length; }
 function trackAt(i) {
@@ -1529,18 +1716,8 @@ function trackSrc(i) {
     const t = trackAt(i);
     if (!t) return (i + 1) + '.mp3';
     if (t.type === 'qiniu') return API_BASE + '/api/music-file?key=' + encodeURIComponent(t.src);
-    let src = t.src || ((i + 1) + '.mp3');
-    // FLAC 兼容：浏览器不支持 audio/flac 时，自动降级到同编号 .mp3
-    if (/\.flac(\?|#|$)/i.test(src) && !isFlacSupported()) {
-        src = src.replace(/\.flac(\?|#|$)/i, '.mp3$1');
-    }
-    return src;
-}
-function trackLrc(i) {
-    const t = trackAt(i);
-    if (!t) return (i + 1) + '.lrc';
-    if (t.lrc) return t.lrc;
-    return t.type === 'qiniu' ? '' : ((i + 1) + '.lrc');
+    // 不限制扩展名：浏览器支持的格式直接播放，不支持时按同编号尝试其它格式
+    return t.src || ((i + 1) + '.mp3');
 }
 function indexOfTrackId(id) {
     const list = currentTracks();
@@ -1550,31 +1727,346 @@ function indexOfTrackId(id) {
     return -1;
 }
 
+/* ============================================================
+   离线核心：云端快照 / 状态提示 / 待同步队列
+   ------------------------------------------------------------
+   - 歌单以最后一次成功拉取的 /api/music 为准（含 updatedAt）
+   - file:// 或断网时强制离线，直接读本地快照，页面不等待网络
+   - 离线写入进入待同步队列，恢复后自动补交并由服务端去重
+   ============================================================ */
+function safeJSONGet(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch (e) { return fallback; }
+}
+function safeJSONSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+    catch (e) { return false; }
+}
+function normalizeTrackClient(t) {
+    if (!t || typeof t !== 'object') return null;
+    const src = String(t.src || '').trim();
+    if (!src || src.length > 300) return null;
+    return {
+        id: String(t.id || src).slice(0, 160),
+        name: String(t.name || '').trim().slice(0, 120),
+        artist: String(t.artist || '').trim().slice(0, 120),
+        src,
+        type: t.type === 'qiniu' ? 'qiniu' : 'repo'
+    };
+}
+function fmtClock(ts) {
+    if (!ts) return '尚未同步';
+    try { return new Date(ts).toLocaleString('zh-CN', { hour12: false, month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }); }
+    catch (e) { return String(ts); }
+}
+function loadMusicSnapshot() {
+    let snap = safeJSONGet(MUSIC_SNAPSHOT_KEY, null);
+    if (!snap || !Array.isArray(snap.tracks) || !snap.tracks.length) {
+        const seed = window.GUNTAO_SEED_SNAPSHOT;
+        if (seed && seed.music && Array.isArray(seed.music.tracks) && seed.music.tracks.length) {
+            snap = { version:1, tracks:seed.music.tracks, updatedAt:seed.music.updatedAt || null, syncedAt:Number(seed.syncedAt)||0 };
+        }
+    }
+    if (!snap || !Array.isArray(snap.tracks) || !snap.tracks.length) {
+        const old = safeJSONGet(MUSIC_CACHE_KEY, null);
+        if (old && Array.isArray(old.tracks) && old.tracks.length) {
+            snap = { version:1, tracks:old.tracks, updatedAt:null, syncedAt:Number(old.at)||Date.now() };
+        }
+    }
+    if (snap && Array.isArray(snap.tracks) && snap.tracks.length) {
+        const tracks = snap.tracks.map(normalizeTrackClient).filter(Boolean);
+        if (tracks.length) {
+            MUSIC_LIST = tracks;
+            LAST_SYNC_AT = Number(snap.syncedAt) || 0;
+            SYNC_NOTE = snap.updatedAt ? String(snap.updatedAt) : '';
+        }
+    }
+}
+function loadLocalSnapshots() {
+    const seed = window.GUNTAO_SEED_SNAPSHOT;
+    const msgSnap = safeJSONGet(MSG_SNAPSHOT_KEY, null);
+    if (msgSnap && Array.isArray(msgSnap.messages)) {
+        csyMessages = msgSnap.messages.slice().reverse();
+        msgLoadState = 'offline';
+    } else if (seed && seed.messages && Array.isArray(seed.messages.messages) && seed.messages.messages.length) {
+        csyMessages = seed.messages.messages.slice().reverse();
+        msgLoadState = 'offline';
+    }
+    const stockSnap = safeJSONGet(STOCK_SNAPSHOT_KEY, null);
+    if (stockSnap && typeof stockSnap === 'object') csyStock = stockSnap;
+    else if (seed && seed.stock && typeof seed.stock === 'object') csyStock = seed.stock;
+    const savedSupport = parseInt(localStorage.getItem('csy_support') || '0') || 0;
+    csySupportCount = savedSupport || (seed && seed.support ? parseInt(seed.support.count) || 0 : 0);
+}
+function setNetState(state, note) {
+    const prev = NET_STATE;
+    NET_STATE = state;
+    if (note) SYNC_NOTE = note;
+    updateSyncDock();
+    updateOfflinePickHint();
+    if (state === 'offline') {
+        loadLocalSnapshots();
+        ensureCurrentVisible();
+        renderPick();
+        renderBuyList();
+        updateSupportText();
+        if (prev !== 'offline' && prev !== 'checking') toast('已进入离线模式，正在使用最近一次同步的数据');
+    } else if (state === 'online' && prev !== 'online') {
+        toast('网络已恢复，云端数据已同步');
+    }
+}
+function updateSyncDock() {
+    const dock = document.getElementById('syncDock');
+    const textEl = document.getElementById('syncText');
+    if (!dock || !textEl) return;
+    dock.dataset.state = NET_STATE;
+    const pending = getPendingOps().length;
+    const t = fmtClock(LAST_SYNC_AT);
+    if (NET_STATE === 'online') {
+        textEl.textContent = '☁ 在线 · 歌单同步于 ' + t + (pending ? ' · ' + pending + ' 项待同步' : '');
+    } else if (NET_STATE === 'offline') {
+        textEl.textContent = '📴 离线 · 使用 ' + t + ' 的歌单快照' + (pending ? ' · ' + pending + ' 项待同步' : '');
+    } else {
+        textEl.textContent = '🔄 正在检测云端…';
+    }
+}
+function updateOfflinePickHint() {
+    const hint = document.getElementById('offlinePickHint');
+    if (hint) hint.classList.toggle('hidden', NET_STATE !== 'offline');
+}
+function ensureCurrentVisible() {
+    const list = currentTracks();
+    if (!list.length) { currentIndex = 0; return; }
+    if (currentIndex >= 0 && currentIndex < list.length && isTrackAvailableOffline(currentIndex)) return;
+    try { songAudio.pause(); } catch (e) {}
+    let next = -1;
+    for (let i = 0; i < list.length; i++) {
+        if (isTrackAvailableOffline(i)) { next = i; break; }
+    }
+    currentIndex = next >= 0 ? next : 0;
+}
+function refreshAfterListChange() {
+    ensureCurrentVisible();
+    renderPick();
+    updateFavBtn();
+    updateQueueBadge();
+    updateSyncDock();
+}
+function initOfflineLayer() {
+    loadMusicSnapshot();
+    if (location.protocol === 'file:') setNetState('offline', '本地文件模式');
+    else if (navigator.onLine === false) setNetState('offline', '设备无网络');
+    else setNetState('checking');
+    updateSyncDock();
+}
+async function apiPost(path, body) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+    try {
+        const res = await fetch(API_BASE + path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body || {}),
+            signal: ctrl ? ctrl.signal : undefined
+        });
+        let data = {};
+        try { data = await res.json(); } catch (e) {}
+        return { res, data };
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
+async function apiGet(path) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+    try {
+        const res = await fetch(API_BASE + path + (path.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now(), {
+            cache: 'no-store', signal: ctrl ? ctrl.signal : undefined
+        });
+        let data = {};
+        try { data = await res.json(); } catch (e) {}
+        return { res, data };
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
 async function fetchMusicList() {
-    if (!CLOUD_ENABLED) return;
-    // 先用上次缓存的歌单渲染，避免首屏闪一下内置歌单
+    if (!CLOUD_ENABLED) { setNetState('offline', '云端未启用'); return; }
+    if (location.protocol === 'file:') { setNetState('offline', '本地文件模式'); return; }
+    if (navigator.onLine === false) { setNetState('offline', '设备无网络'); return; }
+    setNetState('checking');
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
     try {
-        const cached = JSON.parse(localStorage.getItem(MUSIC_CACHE_KEY) || 'null');
-        if (cached && Array.isArray(cached.tracks) && cached.tracks.length) {
-            MUSIC_LIST = cached.tracks;
-            renderPick();
-        }
-    } catch (e) {}
-    try {
-        const res = await fetch(API_BASE + '/api/music?_=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) return;
+        const res = await fetch(API_BASE + '/api/music?_=' + Date.now(), {
+            cache: 'no-store', signal: ctrl ? ctrl.signal : undefined
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        if (data && data.ok && Array.isArray(data.tracks) && data.tracks.length) {
-            MUSIC_LIST = data.tracks;
+        if (!data || !data.ok || !Array.isArray(data.tracks) || !data.tracks.length) throw new Error('bad payload');
+        const tracks = data.tracks.map(normalizeTrackClient).filter(Boolean);
+        if (!tracks.length) throw new Error('empty tracks');
+        MUSIC_LIST = tracks;
+        const snap = { version:1, tracks, updatedAt:data.updatedAt || null, syncedAt:Date.now() };
+        safeJSONSet(MUSIC_SNAPSHOT_KEY, snap);
+        window.GUNTAO_SEED_SNAPSHOT = Object.assign({}, window.GUNTAO_SEED_SNAPSHOT || {}, { music:snap, syncedAt:snap.syncedAt });
+        try { localStorage.removeItem(MUSIC_CACHE_KEY); } catch (e) {}
+        LAST_SYNC_AT = snap.syncedAt;
+        SYNC_NOTE = snap.updatedAt || '';
+        setNetState('online');
+        refreshAfterListChange();
+        fetchMessages(); fetchSupport(); fetchStock();
+        flushPendingOps();
+    } catch (e) {
+        setNetState('offline', (e && e.message) ? e.message : '网络不可用');
+        refreshAfterListChange();
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
+
+/* ---------- 待同步操作 ---------- */
+function getPendingOps() {
+    const list = safeJSONGet(PENDING_KEY, []);
+    return Array.isArray(list) ? list : [];
+}
+function savePendingOps(list) { safeJSONSet(PENDING_KEY, list); updateSyncDock(); }
+function newOpId(prefix) { return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+function enqueueOp(op) {
+    const list = getPendingOps();
+    if (list.some(x => x.id === op.id)) return false;
+    op.status = op.status || 'pending';
+    op.attempts = op.attempts || 0;
+    op.createdAt = op.createdAt || Date.now();
+    list.push(op);
+    savePendingOps(list);
+    renderSyncCenter();
+    return true;
+}
+function findOp(id) { return getPendingOps().find(x => x.id === id) || null; }
+function updateOp(op) {
+    const list = getPendingOps();
+    const i = list.findIndex(x => x.id === op.id);
+    if (i >= 0) { list[i] = op; savePendingOps(list); }
+}
+function removeOp(id) { savePendingOps(getPendingOps().filter(x => x.id !== id)); }
+function failOp(id, error) {
+    const op = findOp(id);
+    if (!op) return;
+    op.status = 'failed'; op.error = String(error || '同步失败'); op.attempts = (op.attempts || 0) + 1;
+    updateOp(op);
+}
+function opTitle(op) {
+    if (op.kind === 'message') return '💬 留言：' + String(op.payload.text || '').slice(0, 24);
+    if (op.kind === 'support') return '❤️ 应援 +1';
+    if (op.kind === 'ticket') return '🎫 购票意向：' + String(op.payload.showId || '');
+    return '待同步操作';
+}
+function openSyncCenter() { renderSyncCenter(); document.getElementById('syncModal').classList.add('active'); }
+function closeSyncCenter() { document.getElementById('syncModal').classList.remove('active'); }
+function renderSyncCenter() {
+    const box = document.getElementById('syncContent');
+    const sum = document.getElementById('syncSummary');
+    if (!box) return;
+    const ops = getPendingOps();
+    const pending = ops.filter(o => o.status !== 'failed').length;
+    const failed = ops.filter(o => o.status === 'failed').length;
+    if (sum) sum.textContent = NET_STATE === 'offline'
+        ? '离线模式 · 使用 ' + fmtClock(LAST_SYNC_AT) + ' 的歌单快照 · ' + pending + ' 项待同步'
+        : (NET_STATE === 'online' ? '在线 · 最后同步 ' + fmtClock(LAST_SYNC_AT) : '正在检测云端…');
+    let html = ''
+        + '<div class="sync-list-item">'
+        + '<div class="sync-list-head"><span>云端歌单快照</span><span class="sync-tag">' + (MUSIC_LIST ? MUSIC_LIST.length : 0) + ' 首</span></div>'
+        + '<div class="sync-list-meta">同步时间：' + fmtClock(LAST_SYNC_AT) + (SYNC_NOTE ? ' · 版本：' + escapeHtml(String(SYNC_NOTE)) : '')
+        + '<br>离线可播：' + offlineTracks().length + ' 首（仅站点内音频）</div>'
+        + '</div>';
+    if (!ops.length) {
+        html += '<p class="cmdk-empty">没有待同步的操作</p>';
+    } else {
+        html += ops.map(o => `<div class="sync-list-item">
+            <div class="sync-list-head"><span>${escapeHtml(opTitle(o))}</span><span class="sync-tag ${o.status === 'failed' ? 'failed' : ''}">${o.status === 'failed' ? '同步失败' : '待同步'}</span></div>
+            <div class="sync-list-meta">${fmtClock(o.createdAt)}${o.error ? ' · ' + escapeHtml(o.error) : ''}</div>
+            <div class="sync-actions">
+                <button class="sync-mini-btn danger" onclick="deletePendingOp('${o.id}')">删除</button>
+            </div>
+        </div>`).join('');
+    }
+    html += '<div class="sync-actions">'
+        + '<button class="pill pill-solid" onclick="manualSync()" ' + (NET_STATE === 'offline' ? 'disabled style="opacity:.5;cursor:not-allowed;"' : '') + '>🔄 立即同步</button>'
+        + (failed ? '<button class="pill" onclick="retryFailedOps()">重试失败项</button><button class="pill" onclick="clearFailedOps()">清空失败项</button>' : '')
+        + '</div>';
+    box.innerHTML = html;
+}
+function deletePendingOp(id) { removeOp(id); renderSyncCenter(); }
+function clearFailedOps() { savePendingOps(getPendingOps().filter(o => o.status !== 'failed')); renderSyncCenter(); }
+function retryFailedOps() {
+    const list = getPendingOps();
+    list.forEach(o => { if (o.status === 'failed') { o.status = 'pending'; o.attempts = 0; delete o.error; } });
+    savePendingOps(list);
+    renderSyncCenter();
+    flushPendingOps();
+}
+async function manualSync() {
+    await fetchMusicList();
+    await flushPendingOps();
+    renderSyncCenter();
+}
+let flushingOps = false;
+async function flushPendingOps() {
+    if (flushingOps || NET_STATE !== 'online') return;
+    const list = getPendingOps().filter(o => o.status !== 'failed' || o.attempts < 3);
+    if (!list.length) return;
+    flushingOps = true;
+    let done = 0, failed = 0;
+    try {
+        for (const op of list) {
+            if (NET_STATE !== 'online') break;
             try {
-                localStorage.setItem(MUSIC_CACHE_KEY, JSON.stringify({ tracks: data.tracks, at: Date.now() }));
-            } catch (e) {}
-            renderPick();
-            const activeEl = document.querySelector('#pickGrid .pick-card[data-index="' + currentIndex + '"]');
-            if (activeEl) activeEl.classList.add('active');
-            updateFavBtn();
+                if (op.kind === 'message') {
+                    const { res, data } = await apiPost('/api/messages', { name:op.payload.name, text:op.payload.text, clientId:op.id });
+                    if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+                } else if (op.kind === 'support') {
+                    const { res, data } = await apiPost('/api/support', { opId:op.id });
+                    if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+                    csySupportCount = parseInt(data.count) || csySupportCount;
+                    localStorage.setItem('csy_support', String(csySupportCount));
+                    updateSupportText();
+                } else if (op.kind === 'ticket') {
+                    const { res, data } = await apiPost('/api/stock', Object.assign({}, op.payload, { clientId:op.id }));
+                    if (res.status === 409) throw new Error('云端余票不足');
+                    if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+                    const orders = safeJSONGet('troupe_orders', []);
+                    if (Array.isArray(orders) && !orders.some(x => x.code === op.payload.code)) {
+                        orders.push({ code:op.payload.code, showId:op.payload.showId, type:op.payload.type, seats:op.payload.seats || ['A00'], validated:false });
+                        localStorage.setItem('troupe_orders', JSON.stringify(orders));
+                    }
+                    csyStock = data.stock || csyStock;
+                    renderBuyList();
+                }
+                removeOp(op.id);
+                done++;
+            } catch (e) {
+                const err = (e && e.message) ? e.message : String(e);
+                const cur = findOp(op.id);
+                if (!cur) continue;
+                if (/余票不足/.test(err)) { failOp(op.id, '云端余票不足，订单未生成'); failed++; }
+                else {
+                    cur.attempts = (cur.attempts || 0) + 1;
+                    if (cur.attempts >= 3) { updateOp(cur); failOp(op.id, err); failed++; }
+                    else updateOp(cur);
+                }
+            }
         }
-    } catch (e) { /* 云端不可用时继续用内置曲目 */ }
+    } finally {
+        flushingOps = false;
+    }
+    renderSyncCenter();
+    updateSyncDock();
+    if (done) {
+        toast('已同步 ' + done + ' 项待处理操作');
+        fetchMessages(); fetchSupport(); fetchStock();
+    }
+    if (failed) toast(failed + ' 项同步失败，可在同步中心查看');
 }
 
 const noticeData = [
@@ -1606,7 +2098,9 @@ function renderPick() {
     for (let i = 0; i < count; i++) {
         const name = trackName(i);
         const fav = favs.includes(trackId(i));
-        html += `<div class="pick-card" data-index="${i}" onclick="selectPick(${i})">
+        const offlineHidden = !isTrackAvailableOffline(i);
+        const glassOn = typeof isGlassActive === 'function' && isGlassActive();
+        html += `<div class="pick-card ${glassOn ? 'liquid-glass' : ''} ${offlineHidden ? 'hidden' : ''}" data-index="${i}" onclick="selectPick(${i})">
                     <span class="fav-mark ${fav ? 'on' : ''}" onclick="toggleFavFromCard(event, ${i})">${fav ? '♥' : '♡'}</span>
                     <span class="queue-mark" onclick="event.stopPropagation();addToQueue(${i})" title="加入播放队列">➕</span>
                     <div class="pick-num">${String(i + 1).padStart(2, '0')}</div>
@@ -1635,16 +2129,22 @@ function renderVenues() {
 
 let csyStock = {};
 async function fetchStock() {
+    if (location.protocol === 'file:' || NET_STATE === 'offline') {
+        const snap = safeJSONGet(STOCK_SNAPSHOT_KEY, null);
+        if (snap && typeof snap === 'object') csyStock = snap;
+        renderBuyList();
+        return;
+    }
     if (!CLOUD_ENABLED) return;
     try {
-        const res = await fetch(API_BASE + '/api/stock?_=' + Date.now(), { cache: 'no-store' });
+        const { res, data } = await apiGet('/api/stock');
         if (!res.ok) return;
-        const data = await res.json();
         if (data && data.ok) {
             csyStock = data.stock || {};
+            safeJSONSet(STOCK_SNAPSHOT_KEY, csyStock);
             renderBuyList();
         }
-    } catch (e) { /* 保持默认余票 */ }
+    } catch (e) { /* 保持最后一次成功同步的余票 */ }
 }
 function stockOf(showId) {
     const t = csyStock[showId];
@@ -1852,6 +2352,7 @@ document.addEventListener('click', (e) => {
    新功能 2：音频频谱可视化（频谱 / 波形 两种模式）
    ============================================================ */
 let vizCtx = null, vizAnalyser = null, vizSource = null, vizRaf = 0, vizMode = 0;
+let vizBlocked = false; // file:// 或跨域音频下禁用 Web Audio 劫持，避免音频被静音
 const VIZ_MODES = ['频谱', '波形'];
 let vizData = null;
 function initViz() {
@@ -1872,8 +2373,25 @@ function resizeViz() {
     if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!vizAnalyser) drawVizIdle();
 }
+/* 判断音频是否可安全接入 Web Audio。
+   createMediaElementSource 会接管音频输出；一旦音频是 file:// 本地文件或跨域 URL，
+   浏览器会以 CORS 为由把 MediaElementAudioSource 输出静音 —— 表现为"进度在走但没声音"。
+   这类源一律不接管，让音频走原生输出。 */
+function vizSourceSafe() {
+    try {
+        const src = String(songAudio.src || '');
+        if (!src) return false;
+        if (/^file:/i.test(src)) return false;
+        if (/^https?:/i.test(src)) {
+            try { return new URL(src).origin === location.origin; } catch (e) { return false; }
+        }
+        return false; // blob/data/未知协议同样不接管
+    } catch (e) { return false; }
+}
 function connectViz() {
+    if (vizBlocked) return false;
     if (vizAnalyser) return true;
+    if (!vizSourceSafe()) { vizBlocked = true; return false; }
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return false;
     try {
@@ -1886,7 +2404,7 @@ function connectViz() {
         vizAnalyser.connect(vizCtx.destination);
         vizData = new Uint8Array(vizAnalyser.frequencyBinCount);
         return true;
-    } catch (e) { return false; }
+    } catch (e) { vizBlocked = true; return false; }
 }
 function vizColors() {
     const cs = getComputedStyle(document.body);
@@ -1961,8 +2479,39 @@ function vizLoop() {
     }
     vizRaf = requestAnimationFrame(vizLoop);
 }
+/* 装饰波形：音频无法接入 Web Audio（离线/跨域）时，
+   用随时间起伏的假波形代替真实频谱，避免画布一片死寂。 */
+function vizFakeLoop() {
+    const cv = document.getElementById('vizCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const w = cv.clientWidth, h = cv.clientHeight;
+    const t = performance.now() / 1000;
+    ctx.clearRect(0, 0, w, h);
+    const col = vizColors();
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, col.a); grad.addColorStop(0.55, col.b); grad.addColorStop(1, col.c);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2;
+    for (let layer = 0; layer < 2; layer++) {
+        ctx.globalAlpha = layer ? 0.18 : 0.5;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 4) {
+            const y = h / 2 + Math.sin(x / w * Math.PI * 4 + t * 2.2 + layer * 1.7) * (h / 8)
+                            + Math.sin(x / w * Math.PI * 9 - t * 1.3) * (h / 22);
+            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    vizRaf = requestAnimationFrame(vizFakeLoop);
+}
 function startViz() {
-    if (!connectViz()) { drawVizIdle(); return; }
+    if (!connectViz()) {
+        if (!vizRaf) vizRaf = requestAnimationFrame(vizFakeLoop);
+        return;
+    }
     if (vizCtx && vizCtx.state === 'suspended') vizCtx.resume().catch(() => {});
     if (!vizRaf) vizRaf = requestAnimationFrame(vizLoop);
 }
@@ -2141,10 +2690,11 @@ function cmdkCommands() {
     list.push({ icon: '🔄', text: '刷新留言板', hint: '云端', run: () => fetchMessages() });
     list.push({ icon: '🎟', text: '查看我的订单', hint: '购票', run: () => openOrders() });
     list.push({ icon: '⬆', text: '回到顶部', hint: '顶部', run: () => scrollToTop() });
-    const secs = [
+    let secs = [
         ['点播', 'pick'], ['Folia 音乐空间', 'music-space'], ['留言板', 'message'],
         ['购票', 'tickets'], ['现场相册', 'gallery'], ['常见问题', 'faq'], ['应援墙', 'support']
     ];
+    if (isLiteMode()) secs = secs.filter(([, id]) => id !== 'music-space');
     secs.forEach(([label, id]) => {
         list.push({ icon: '➡', text: '跳转到 · ' + label, hint: '板块', run: () => scrollToSection(id) });
     });
@@ -2280,7 +2830,7 @@ function renderMessages() {
         return;
     }
     if (msgLoadState === 'fail' && !csyMessages.length) {
-        list.innerHTML = '<div class="msg-empty">⚠️ 云端留言加载失败，请检查网络后点击下方按钮重试'
+        list.innerHTML = '<div class="msg-empty">⚠️ 暂无可用的留言快照，联网后可重新加载'
             + '<br><button class="pill" style="margin-top:10px" onclick="fetchMessages()">重新加载</button></div>';
         return;
     }
@@ -2288,32 +2838,39 @@ function renderMessages() {
         list.innerHTML = '<div class="msg-empty">' + dict.msgEmpty + '</div>';
         return;
     }
-    list.innerHTML = csyMessages.slice().reverse().map(m =>
+    const banner = msgLoadState === 'offline'
+        ? '<div class="msg-offline-banner">📴 离线模式 · 显示最近一次成功同步的留言，本地提交的留言会在联网后补交</div>' : '';
+    list.innerHTML = banner + csyMessages.slice().reverse().map(m =>
         `<div class="msg-item" data-time="${escapeHtml(m.time || '')}" data-name="${escapeHtml(m.name || '')}">
-            <div class="msg-head"><span class="msg-name">${escapeHtml(m.name)}</span><span class="msg-time">${escapeHtml(fmtMsgTime(m.time))}</span></div>
+            <div class="msg-head"><span class="msg-name">${escapeHtml(m.name)}</span><span class="msg-time">${escapeHtml(fmtMsgTime(m.time))}</span>${m.pending ? '<span class="msg-pending">待同步</span>' : ''}</div>
             <div class="msg-text">${escapeHtml(m.text)}</div>
             ${buildMsgMeta(m)}
             ${buildReactBar(m)}
          </div>`
     ).join('');
 }
-/* 留言只从云端读取，不再合并 localStorage —— 后台改过的内容能立刻生效 */
+/* 留言以云端为准；离线时读最后一次成功同步的快照，绝不显示加载失败 */
 async function fetchMessages() {
+    if (location.protocol === 'file:' || NET_STATE === 'offline') {
+        loadLocalSnapshots();
+        renderMessages();
+        return;
+    }
     msgLoadState = 'loading';
     renderMessages();
-    if (!CLOUD_ENABLED) { msgLoadState = 'fail'; renderMessages(); return; }
+    if (!CLOUD_ENABLED) { loadLocalSnapshots(); renderMessages(); return; }
     try {
-        const res = await fetch(API_BASE + '/api/messages?_=' + Date.now(), { cache: 'no-store' });
+        const { res, data } = await apiGet('/api/messages');
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
         if (!data || !data.ok || !Array.isArray(data.messages)) throw new Error('bad payload');
         csyMessages = data.messages.slice().reverse(); // 服务器新→旧，转为旧→新
         msgLoadState = 'ok';
-        // 顺手清掉历史遗留的本地留言缓存，避免以后又被旧数据干扰
+        safeJSONSet(MSG_SNAPSHOT_KEY, { messages:csyMessages.slice().reverse(), syncedAt:Date.now() });
         try { localStorage.removeItem('csy_messages'); } catch (e) {}
         renderMessages();
     } catch (e) {
-        msgLoadState = 'fail';
+        loadLocalSnapshots();
+        if (!csyMessages.length) msgLoadState = 'fail';
         renderMessages();
     }
 }
@@ -2324,22 +2881,33 @@ async function submitMsg() {
     const name = nameEl.value.trim() || dict.msgAnon;
     const text = textEl.value.trim();
     if (!text) { textEl.focus(); return; }
-    if (!CLOUD_ENABLED) { alert('云端服务未配置，暂时无法发布留言'); return; }
+    if (!CLOUD_ENABLED) { toast('云端未启用，留言已保存在本地同步队列'); }
 
     const btn = document.getElementById('msgSubmitBtn');
     if (btn) { btn.disabled = true; btn.textContent = '发布中…'; }
+    const opId = newOpId('msg');
     try {
-        const res = await fetch(API_BASE + '/api/messages', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, text })
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (location.protocol === 'file:' || NET_STATE === 'offline') {
+            enqueueOp({ id:opId, kind:'message', payload:{ name, text }, createdAt:Date.now() });
+            csyMessages.push({ name, text, time:new Date().toISOString(), device:deviceCodeOf(navigator.userAgent), pending:true });
+            msgLoadState = 'offline';
+            renderMessages();
+            nameEl.value = ''; textEl.value = '';
+            toast('留言已保存在本地，联网后自动同步');
+            return;
+        }
+        const { res, data } = await apiPost('/api/messages', { name, text, clientId:opId });
+        if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
         nameEl.value = '';
         textEl.value = '';
         await fetchMessages(); // 发完立刻以云端为准刷新
     } catch (e) {
-        alert('留言发布失败，请稍后重试');
+        enqueueOp({ id:opId, kind:'message', payload:{ name, text }, createdAt:Date.now() });
+        csyMessages.push({ name, text, time:new Date().toISOString(), device:deviceCodeOf(navigator.userAgent), pending:true });
+        msgLoadState = 'offline';
+        renderMessages();
+        nameEl.value = ''; textEl.value = '';
+        toast('网络异常，留言已保存在本地同步队列');
     } finally {
         if (btn) { btn.disabled = false; btn.textContent = dict.msgSubmit || '发布留言'; }
     }
@@ -2353,11 +2921,15 @@ function updateSupportText() {
     document.getElementById('supportCountText').textContent = '❤️ ' + i18n[currentLang].supportCount + ' ' + csySupportCount;
 }
 async function fetchSupport() {
+    if (location.protocol === 'file:' || NET_STATE === 'offline') {
+        csySupportCount = parseInt(localStorage.getItem('csy_support') || '0') || 0;
+        updateSupportText();
+        return;
+    }
     if (!CLOUD_ENABLED) return;
     try {
-        const res = await fetch(API_BASE + '/api/support');
+        const { res, data } = await apiGet('/api/support');
         if (!res.ok) return;
-        const data = await res.json();
         if (data && data.ok) {
             csySupportCount = parseInt(data.count) || 0;
             localStorage.setItem('csy_support', String(csySupportCount));
@@ -2366,6 +2938,7 @@ async function fetchSupport() {
     } catch (e) { /* 保持本地计数 */ }
 }
 async function addSupport() {
+    const opId = newOpId('support');
     csySupportCount += 1;
     localStorage.setItem('csy_support', String(csySupportCount));
     updateSupportText();
@@ -2380,18 +2953,24 @@ async function addSupport() {
         wall.appendChild(h);
         setTimeout(() => h.remove(), 2200);
     }
-
+    if (location.protocol === 'file:' || NET_STATE === 'offline') {
+        enqueueOp({ id:opId, kind:'support', payload:{ opId }, createdAt:Date.now() });
+        toast('应援已记录，联网后自动同步');
+        return;
+    }
     if (CLOUD_ENABLED) {
         try {
-            const res = await fetch(API_BASE + '/api/support', { method: 'POST' });
-            if (!res.ok) return;
-            const data = await res.json();
+            const { res, data } = await apiPost('/api/support', { opId });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
             if (data && data.ok) {
                 csySupportCount = parseInt(data.count) || csySupportCount;
                 localStorage.setItem('csy_support', String(csySupportCount));
                 updateSupportText();
             }
-        } catch (e) { /* 上传失败：本地计数仍保留 */ }
+        } catch (e) {
+            enqueueOp({ id:opId, kind:'support', payload:{ opId }, createdAt:Date.now() });
+            toast('网络异常，应援已保存在本地同步队列');
+        }
     }
 }
 
@@ -2412,16 +2991,15 @@ function resetCdTarget() {
 }
 
 /* ============================================================
-   点播本地播放与歌词联动逻辑
+   点播本地播放逻辑
    ============================================================ */
 const songAudio = new Audio();
 songAudio.volume = 0.85;
 songAudio.preload = 'auto';
 
 /* ------------------------------------------------------------
-   FLAC 兼容：现代浏览器(Chrome/Edge/Firefox/Opera)原生支持 audio/flac，
-   Safari/旧版 iOS 不支持。站点曲目统一转成了 320kbps MP3 保证全兼容，
-   但若日后直接投放 .flac 文件，这里做能力检测并给出降级提示。
+   多格式播放：mp3 / m4a / aac / ogg / opus / wav / flac / webm / aiff 等，
+   浏览器能解码就直接播放；加载失败时按同编号尝试其它可播格式。
    ------------------------------------------------------------ */
 function audioCanPlay(type) {
     try { return songAudio.canPlayType(type); } catch (e) { return ''; }
@@ -2434,129 +3012,56 @@ function isMp3Supported() {
     const r = audioCanPlay('audio/mpeg');
     return r === 'probably' || r === 'maybe';
 }
-let currentLyrics = [];
-let lyricLineElements = [];
-let currentLyricIndex = -1;
+const AUDIO_MIMES = {
+    mp3:'audio/mpeg', m4a:'audio/mp4', mp4:'audio/mp4', m4b:'audio/mp4', aac:'audio/aac',
+    ogg:'audio/ogg', oga:'audio/ogg', opus:'audio/ogg; codecs=opus', wav:'audio/wav', wave:'audio/wav',
+    flac:'audio/flac', webm:'audio/webm', aiff:'audio/aiff', aif:'audio/aiff', alac:'audio/mp4', wma:'audio/x-ms-wma'
+};
+function audioMime(src) {
+    const clean = String(src || '').split(/[?#]/)[0];
+    const ext = (clean.match(/\.([a-z0-9]+)$/i) || [])[1];
+    return ext ? (AUDIO_MIMES[ext.toLowerCase()] || '') : '';
+}
+function canPlaySrc(src) {
+    const mime = audioMime(src);
+    if (!mime) return true; // 未知扩展名交给浏览器自行判断
+    const r = audioCanPlay(mime);
+    return r === 'probably' || r === 'maybe';
+}
+let audioCandidates = [];
+let audioCandidateIdx = 0;
+function audioCandidatesFor(index) {
+    const t = trackAt(index);
+    if (!t) return [];
+    const src = trackSrc(index);
+    if (t.type === 'qiniu' || /^(https?:)?\/\//i.test(src) || /^(data|blob):/i.test(src)) return [src];
+    const parts = src.match(/^(.*?)(\.[a-z0-9]+)(\?.*)?$/i);
+    if (!parts) return [src];
+    const base = parts[1], ext = parts[2].toLowerCase(), query = parts[3] || '';
+    const alts = ['.mp3', '.m4a', '.ogg', '.wav', '.flac', '.opus', '.aac', '.m4b', '.webm'];
+    const fallback = alts.filter(e => e !== ext).map(e => base + e + query).filter(canPlaySrc);
+    return [src].concat(fallback);
+}
+function tryNextAudio() {
+    if (audioCandidateIdx >= audioCandidates.length) {
+        toast('音频加载失败或格式不受支持，请更换格式或曲目');
+        showPlayHint();
+        return;
+    }
+    songAudio.src = audioCandidates[audioCandidateIdx++];
+    const p = songAudio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => showPlayHint());
+}
+function playAudioWithFallback(index) {
+    audioCandidates = audioCandidatesFor(index);
+    audioCandidateIdx = 0;
+    tryNextAudio();
+}
+function handleAudioError() {
+    if (audioCandidateIdx < audioCandidates.length) tryNextAudio();
+    else { toast('音频加载失败或格式不受支持，请更换格式或曲目'); showPlayHint(); }
+}
 let currentIndex = 0;
-
-function parseLRC(lrcText) {
-    const lines = lrcText.split('\n');
-    const result = [];
-    const timeReg = /\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\]/; 
-    lines.forEach(line => {
-        const match = timeReg.exec(line);
-        if (match) {
-            const min = parseInt(match[1]);
-            const sec = parseInt(match[2]);
-            const ms = match[3] ? parseInt(match[3].padEnd(3, '0')) : 0;
-            const time = min * 60 + sec + ms / 1000;
-            const text = line.replace(timeReg, '').trim();
-            if (text) result.push({ time, text });
-        }
-    });
-    return result;
-}
-
-/* ============================================================
-   AI 歌词识别/生成（商汤 SenseNova，OpenAI 兼容 chat/completions）
-   ------------------------------------------------------------
-   - 通过 Pages Function 服务端代理 /api/ai-lyrics 调用，避开浏览器 CORS 预检。
-   - 使用对话模型 sensenova-6.8-flash-lite 生成带时间轴的 LRC 歌词。
-   - AI Key 只存服务端，前端不再内联密钥。
-   - 无音频转写能力时，退化为「根据歌名/歌手生成歌词」。
-     （没有音频转写能力时，退化为「根据歌名/歌手生成歌词」并做纯歌词显示。）
-   ============================================================ */
-const AI_LYRICS_KEY = 'csy_ai_lyrics'; // 缓存：{ key, lrc, fetchedAt }
-
-function aiCacheKey() {
-    return trackId(currentIndex) + '||' + trackName(currentIndex);
-}
-
-async function aiFetchLyrics() {
-    const btn = document.getElementById('aiLyricsBtn');
-    const listEl = document.getElementById('lyricsList');
-    const name = trackName(currentIndex);
-    const artist = trackArtist(currentIndex);
-
-    // 缓存命中
-    try {
-        const cached = JSON.parse(localStorage.getItem(AI_LYRICS_KEY) || 'null');
-        if (cached && cached.key === aiCacheKey() && Array.isArray(cached.lrc) && cached.lrc.length) {
-            applyAiLyrics(cached.lrc);
-            return;
-        }
-    } catch (e) {}
-
-    if (btn) { btn.classList.add('loading'); btn.textContent = '识别中…'; }
-    listEl.innerHTML = '<div class="lyric-line active">🤖 正在调用 AI 识别歌词…</div>';
-
-    try {
-        const res = await fetch(API_BASE + '/api/ai-lyrics', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, artist })
-        });
-        if (!res.ok) {
-            let detail = 'HTTP ' + res.status;
-            try { const j = await res.json(); detail = (j && (j.error && j.error.message || j.error)) || detail; } catch (e) {}
-            throw new Error(detail);
-        }
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'AI 返回异常');
-        const content = data.content;
-        if (!content) throw new Error('AI 返回为空');
-
-        const lrc = parseLRC(content);
-        if (!lrc.length) throw new Error('AI 未返回有效 LRC');
-
-        // 缓存
-        try {
-            localStorage.setItem(AI_LYRICS_KEY, JSON.stringify({ key: aiCacheKey(), lrc, fetchedAt: Date.now() }));
-        } catch (e) {}
-
-        applyAiLyrics(lrc);
-        toast('AI 歌词已生成');
-    } catch (e) {
-        listEl.innerHTML = '<div class="lyric-line active">AI 识别失败：' + escapeHtml(String(e.message || e)) + '</div>';
-        toast('AI 歌词识别失败');
-    } finally {
-        if (btn) { btn.classList.remove('loading'); btn.textContent = '🤖 AI 歌词'; }
-    }
-}
-
-function applyAiLyrics(lrc) {
-    currentLyrics = lrc;
-    currentLyricIndex = -1;
-    const listEl = document.getElementById('lyricsList');
-    listEl.innerHTML = lrc.map(l => `<div class="lyric-line" data-t="${l.time}" onclick="seekLyric(this)">${escapeHtml(l.text)}</div>`).join('');
-    lyricLineElements = Array.from(listEl.children);
-    listEl.style.transform = 'translateY(0)';
-    updateLyrics();
-}
-
-function updateLyrics() {
-    if (!currentLyrics.length) return;
-    const currTime = songAudio.currentTime;
-    let newIndex = currentLyrics.findIndex((line, i) => {
-        const nextLine = currentLyrics[i + 1];
-        return currTime >= line.time && (!nextLine || currTime < nextLine.time);
-    });
-
-    if (newIndex === -1 && currTime < currentLyrics[0].time) newIndex = 0;
-    if (newIndex === -1 && currTime > currentLyrics[currentLyrics.length - 1].time) newIndex = currentLyrics.length - 1;
-
-    if (newIndex !== currentLyricIndex && newIndex >= 0) {
-        currentLyricIndex = newIndex;
-        lyricLineElements.forEach((el, i) => el.classList.toggle('active', i === newIndex));
-        const activeEl = lyricLineElements[newIndex];
-        const box = document.getElementById('lyricsBox');
-        if (activeEl && box) {
-            const offset = activeEl.offsetTop - box.clientHeight / 2 + activeEl.clientHeight / 2;
-            document.getElementById('lyricsList').style.transform = `translateY(-${offset}px)`;
-        }
-    }
-}
-songAudio.addEventListener('timeupdate', updateLyrics);
 
 // 自动播放下一首（按播放模式）
 songAudio.addEventListener('ended', () => {
@@ -2565,6 +3070,7 @@ songAudio.addEventListener('ended', () => {
 });
 
 function loadAndPlay(index) {
+    if (abState.active || abState.a !== null) resetABLoop(false);
     currentIndex = index;
     recordHistory(index);
     recordPlay(index);
@@ -2576,8 +3082,7 @@ function loadAndPlay(index) {
     
     stopBgm();
     
-    songAudio.src = trackSrc(index);
-    songAudio.play().catch(() => showPlayHint());
+    playAudioWithFallback(index);
 
     const dict = i18n[currentLang];
     const titleEl = document.getElementById('pbTitle');
@@ -2586,37 +3091,6 @@ function loadAndPlay(index) {
         titleEl.textContent = dict.nowPlaying + ' · ' + String(index + 1).padStart(2, '0') + ' · ' + trackName(index) + (artist ? ' · ' + artist : '');
     }
     updateFavBtn();
-
-    // 加载歌词
-    const listEl = document.getElementById('lyricsList');
-    listEl.innerHTML = '<div class="lyric-line active">正在加载歌词...</div>';
-    listEl.style.transform = 'translateY(0)';
-    currentLyrics = [];
-    lyricLineElements = [];
-    currentLyricIndex = -1;
-
-    const lrcSrc = trackLrc(index);
-    if (!lrcSrc) {
-        listEl.innerHTML = '<div class="lyric-line active">暂无歌词文件</div>';
-        return;
-    }
-    fetch(lrcSrc)
-        .then(res => {
-            if (!res.ok) throw new Error('无歌词');
-            return res.text();
-        })
-        .then(text => {
-            currentLyrics = parseLRC(text);
-            if (currentLyrics.length > 0) {
-                listEl.innerHTML = currentLyrics.map(l => `<div class="lyric-line" data-t="${l.time}" onclick="seekLyric(this)">${escapeHtml(l.text)}</div>`).join('');
-                lyricLineElements = Array.from(listEl.children);
-            } else {
-                listEl.innerHTML = '<div class="lyric-line active">纯音乐，请欣赏</div>';
-            }
-        })
-        .catch(() => {
-            listEl.innerHTML = '<div class="lyric-line active">暂无歌词文件</div>';
-        });
 }
 
 function selectPick(i) {
@@ -2628,7 +3102,7 @@ function selectPick(i) {
    ============================================================ */
 function visibleIndices() {
     return Array.from(document.querySelectorAll('#pickGrid .pick-card'))
-        .filter(el => el.style.display !== 'none')
+        .filter(el => el.style.display !== 'none' && !el.classList.contains('hidden') && isTrackAvailableOffline(parseInt(el.dataset.index)))
         .map(el => parseInt(el.dataset.index));
 }
 function playAdjacent(dir) {
@@ -2641,8 +3115,12 @@ function playAdjacent(dir) {
 }
 function playNext() {
     const q = getQueue();
-    if (q.length) {
-        const item = q.shift();
+    const pos = q.findIndex(item => {
+        const i = indexOfTrackId(item.id);
+        return i >= 0 && isTrackAvailableOffline(i);
+    });
+    if (pos >= 0) {
+        const item = q.splice(pos, 1)[0];
         saveQueue(q);
         updateQueueBadge();
         const idx = indexOfTrackId(item.id);
@@ -2689,30 +3167,6 @@ function toast(msg) {
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
-}
-
-/* ============================================================
-   新功能：歌词字号调节 + 点击歌词跳转
-   ============================================================ */
-function setLyricsFont(delta) {
-    const box = document.getElementById('lyricsBox');
-    if (!box) return;
-    let size = parseFloat(box.style.getPropertyValue('--lyrics-font')) || 1;
-    // 先读 localStorage（0.75 / 1 / 1.25 ...）
-    const saved = parseFloat(localStorage.getItem('csy_lyrics_font'));
-    if (!isNaN(saved)) size = saved;
-    if (delta === 0) size = 1;
-    else size = Math.min(1.6, Math.max(0.75, size + delta * 0.15));
-    box.style.setProperty('--lyrics-font', size + 'rem');
-    localStorage.setItem('csy_lyrics_font', String(size));
-    toast('歌词字号 ' + size.toFixed(2) + 'rem');
-}
-function seekLyric(el) {
-    const t = parseFloat(el.dataset.t);
-    if (isNaN(t) || !songAudio.src) return;
-    songAudio.currentTime = t;
-    songAudio.play().catch(() => showPlayHint());
-    // updateLyrics 会在 timeupdate 时自动居中当前行
 }
 
 /* ============================================================
@@ -2897,7 +3351,7 @@ songAudio.addEventListener('timeupdate', () => {
     document.getElementById('pbTime').textContent = fmtTime(songAudio.currentTime);
     updateMiniPlayer();
 });
-songAudio.addEventListener('error', () => showPlayHint());
+songAudio.addEventListener('error', handleAudioError);
 
 /* ============================================================
    大彩蛋逻辑（修复版：彻底停止其他音乐）
@@ -2993,67 +3447,56 @@ function startPay() {
     const type = sel.dataset.type;
     const qty = parseInt(document.getElementById('ticketQty').value);
     const showId = scheduleData.find(s => s.city === document.querySelector('.modal-title').textContent).id;
-    
+
     if (!Number.isFinite(qty) || qty < 1) return alert('数量无效');
     const tck = stockOf(showId);
     if (qty > tck[type]) return alert('余票不足');
 
     const log = document.getElementById('payLog');
     log.innerHTML = '';
-    const steps = currentLang === 'zh' ? 
-        ['🔗 连接支付网关…', '🔐 验证支付环境…', '📤 雕毛还想买票？', '⏳ 等待确认…', '✅ 成功！自动贷款1000万条内裤'] : 
-        ['🔗 ゲートウェイ接続中…', '🔐 環境確認中…', '📤 チケットを購入しますか？', '⏳ 確認待ち…', '✅ 成功！自動的に1000万枚のパンツをローンします'];
-    
+    const code = 'GT-' + showId.substring(0,4).toUpperCase() + '-' + Math.random().toString(36).substring(2,8).toUpperCase();
+    const opId = newOpId('ticket');
+    const offline = location.protocol === 'file:' || NET_STATE === 'offline' || !CLOUD_ENABLED;
+    const steps = currentLang === 'zh'
+        ? ['🔗 连接支付网关…', '🔐 验证支付环境…', '📤 雕毛还想买票？', '⏳ 等待确认…', offline ? '📴 已登记，等待联网确认' : '✅ 成功！自动贷款1000万条内裤']
+        : ['🔗 ゲートウェイ接続中…', '🔐 環境確認中…', '📤 チケットを購入しますか？', '⏳ 確認待ち…', offline ? '📴 記録済み、接続後に確認' : '✅ 成功！自動的に1000万枚のパンツをローンします'];
+
     let i = 0;
     const timer = setInterval(async () => {
-        if (i < steps.length) { log.innerHTML += steps[i] + '<br>'; i++; }
-        else {
-            clearInterval(timer);
+        if (i < steps.length) { log.innerHTML += steps[i] + '<br>'; i++; return; }
+        clearInterval(timer);
 
-            // 云端扣减余票
-            let ok = true;
-            if (CLOUD_ENABLED) {
-                try {
-                    const res = await fetch(API_BASE + '/api/stock', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ showId, type, qty }),
-                    });
-                    const data = await res.json().catch(() => ({}));
-                    if (data && data.ok) {
-                        csyStock = data.stock || csyStock;
-                    } else if (res.status === 409) {
-                        ok = false;
-                        log.innerHTML += '<p class="warn">⚠️ 云端余票不足，请刷新后重试</p>';
-                    } else {
-                        ok = false;
-                        log.innerHTML += '<p class="warn">⚠️ 支付失败，请检查网络后重试</p>';
-                    }
-                } catch (e) {
-                    ok = false;
-                    log.innerHTML += '<p class="warn">⚠️ 网络异常，未能同步余票</p>';
-                }
-            } else {
-                // 无云端时回退本地扣减
-                const store = JSON.parse(localStorage.getItem('troupe_tickets') || '{}');
-                if (!store[showId]) store[showId] = { normal:80, premium:80, vip:80 };
-                store[showId][type] -= qty;
-                localStorage.setItem('troupe_tickets', JSON.stringify(store));
+        const payload = { showId, type, qty, code, seats:['A' + Math.floor(Math.random()*100)] };
+        if (offline) {
+            enqueueOp({ id:opId, kind:'ticket', payload, createdAt:Date.now() });
+            log.innerHTML += '<p class="warn">📴 离线模式：购票意向已登记，联网后以云端余票为准自动确认。若余票不足会提示你。</p>';
+            toast('购票意向已保存，联网后自动确认');
+            return;
+        }
+
+        try {
+            const { res, data } = await apiPost('/api/stock', Object.assign({}, payload, { clientId:opId }));
+            if (res.status === 409) {
+                log.innerHTML += '<p class="warn">⚠️ 云端余票不足，订单未生成</p>';
+                renderBuyList(); return;
             }
-
-            if (!ok) { renderBuyList(); return; }
-
-            const code = 'GT-' + showId.substring(0,4).toUpperCase() + '-' + Math.random().toString(36).substring(2,8).toUpperCase();
-            const orders = JSON.parse(localStorage.getItem('troupe_orders') || '[]');
-            orders.push({ code, showId, type, seats: ['A' + Math.floor(Math.random()*100)], validated: false });
-            localStorage.setItem('troupe_orders', JSON.stringify(orders));
-
+            if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+            csyStock = data.stock || csyStock;
+            const orders = safeJSONGet('troupe_orders', []);
+            if (!orders.some(x => x.code === code)) {
+                orders.push({ code, showId, type, seats:payload.seats, validated:false });
+                localStorage.setItem('troupe_orders', JSON.stringify(orders));
+            }
             log.innerHTML = `<p class="pay-ok">🎉 Success!</p><p>認証コード: ${code}</p>
                 <div style="display:flex; gap:10px; justify-content:center; margin-top:12px; flex-wrap:wrap;">
                     <button class="copy-btn" onclick="copyText('${code}', this)">${i18n[currentLang].copyCode}</button>
                     <button class="copy-btn" onclick="closeTicketModal(); openOrders();">${i18n[currentLang].titleOrders}</button>
                 </div>`;
             renderBuyList();
+        } catch (e) {
+            enqueueOp({ id:opId, kind:'ticket', payload, createdAt:Date.now() });
+            log.innerHTML += '<p class="warn">⚠️ 网络异常：购票意向已登记，联网后以云端余票为准自动确认。</p>';
+            toast('购票意向已保存，联网后自动确认');
         }
     }, 400);
 }
@@ -3397,7 +3840,7 @@ function closeStats() {
 }
 
 /* ============================================================
-   歌词海报分享图
+   歌曲海报分享图
    ============================================================ */
 function openPoster() {
     if (!songAudio.src) { toast('先播放一首歌再生成海报吧'); return; }
@@ -3443,15 +3886,10 @@ function drawPoster() {
     ctx.moveTo(W / 2 - 120, 250);
     ctx.lineTo(W / 2 + 120, 250);
     ctx.stroke();
-    // 歌词
+    // 分享文案
     ctx.fillStyle = '#fff';
     ctx.font = '400 32px "PingFang SC","Microsoft YaHei",sans-serif';
-    const lines = currentLyrics.length ? currentLyrics.slice(0, 14) : [{ text: '此刻的心情，都在音乐里' }];
-    let y = 330;
-    lines.forEach(l => {
-        ctx.fillText(l.text.length > 16 ? l.text.slice(0, 16) + '…' : l.text, W / 2, y);
-        y += 52;
-    });
+    ctx.fillText('此刻的心情，都在音乐里', W / 2, 360);
     // 底部
     ctx.font = '400 26px "PingFang SC",sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
@@ -3464,7 +3902,7 @@ function downloadPoster() {
     const cv = document.getElementById('posterCanvas');
     const a = document.createElement('a');
     a.href = cv.toDataURL('image/png');
-    a.download = '歌词海报_' + trackName(currentIndex) + '.png';
+    a.download = '歌曲海报_' + trackName(currentIndex) + '.png';
     a.click();
     toast('海报已保存 📥');
 }
@@ -3802,11 +4240,380 @@ function renderCheckin() {
 }
 
 /* ============================================================
+   新增实用功能：倍速 / A-B 循环 / 练习笔记 / 数据备份 / 液态玻璃
+   ============================================================ */
+const PLAYBACK_RATES = [1, 0.75, 1.25, 1.5, 2];
+let rateIdx = 0;
+function updateRateBtn() {
+    const btn = document.getElementById('pbRateBtn');
+    if (!btn) return;
+    const r = songAudio.playbackRate || 1;
+    btn.textContent = Number(r).toFixed(2).replace(/0$/, '') + '×';
+    btn.classList.toggle('pb-feature-on', Math.abs(r - 1) > 0.001);
+}
+function cyclePlaybackRate() {
+    rateIdx = (rateIdx + 1) % PLAYBACK_RATES.length;
+    const r = PLAYBACK_RATES[rateIdx];
+    songAudio.playbackRate = r;
+    try { localStorage.setItem('csy_rate', String(r)); } catch (e) {}
+    updateRateBtn();
+    toast('播放速度：' + r + '×');
+}
+
+let abState = { a:null, b:null, active:false };
+function updateABBtn() {
+    const btn = document.getElementById('pbABBtn');
+    if (!btn) return;
+    btn.classList.toggle('pb-feature-on', abState.active);
+    btn.textContent = abState.active ? 'A↔B' : (abState.a !== null ? 'B?' : 'A↔B');
+}
+function resetABLoop(notify) {
+    abState = { a:null, b:null, active:false };
+    updateABBtn();
+    if (notify) toast('A-B 循环已关闭');
+}
+function cycleABLoop() {
+    if (abState.active) { resetABLoop(true); return; }
+    if (abState.a === null) {
+        abState.a = songAudio.currentTime;
+        toast('已设置 A 点 ' + fmtSongTime(abState.a) + '，再点一次设置 B 点');
+    } else {
+        abState.b = songAudio.currentTime;
+        if (!(abState.b > abState.a + 0.2)) {
+            abState.b = null;
+            toast('B 点需要比 A 点靠后，请重新设置');
+        } else {
+            abState.active = true;
+            toast('A-B 循环已开启：' + fmtSongTime(abState.a) + ' → ' + fmtSongTime(abState.b));
+        }
+    }
+    updateABBtn();
+}
+function checkABLoop() {
+    if (!abState.active) return;
+    const t = songAudio.currentTime;
+    if (t >= abState.b || t < abState.a - 0.2) {
+        try { songAudio.currentTime = abState.a; } catch (e) {}
+    }
+}
+songAudio.addEventListener('timeupdate', checkABLoop);
+function fmtSongTime(sec) {
+    if (!Number.isFinite(sec)) return '0:00';
+    const s = Math.max(0, Math.floor(sec));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+function getNotes() {
+    const o = safeJSONGet(NOTES_KEY, {});
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+}
+function saveNotes(o) { safeJSONSet(NOTES_KEY, o); }
+function noteKey() { return 'track:' + trackId(currentIndex); }
+function openPracticeNotes() { renderNotes(); document.getElementById('notesModal').classList.add('active'); }
+function closePracticeNotes() { document.getElementById('notesModal').classList.remove('active'); }
+function renderNotes() {
+    const sub = document.getElementById('notesSub');
+    const box = document.getElementById('notesList');
+    if (!sub || !box) return;
+    sub.textContent = '当前曲目：' + trackName(currentIndex) + (NET_STATE === 'offline' ? '（离线）' : '');
+    const list = getNotes()[noteKey()] || [];
+    if (!Array.isArray(list) || !list.length) {
+        box.innerHTML = '<p class="cmdk-empty">还没有笔记，边听边记吧 ✍️</p>';
+        return;
+    }
+    box.innerHTML = list.slice().reverse().map(n =>
+        `<div class="note-item">
+            <div class="note-text">${n.at !== null && n.at !== undefined ? '<span class="note-time">' + fmtSongTime(n.at) + '</span>' : ''}${escapeHtml(n.text)}</div>
+            <div class="note-foot"><span>${fmtClock(n.createdAt)}</span><span>
+                ${n.at !== null && n.at !== undefined ? '<button class="sync-mini-btn" onclick="seekNoteTime(' + Number(n.at) + ')">跳转</button> ' : ''}
+                <button class="sync-mini-btn danger" onclick="deleteNoteItem('${n.id}')">删除</button>
+            </span></div>
+        </div>`).join('');
+}
+function addPracticeNote(withTime) {
+    const inp = document.getElementById('noteInput');
+    const text = inp ? inp.value.trim() : '';
+    if (!text) { toast('先写点笔记内容吧'); return; }
+    const all = getNotes();
+    const key = noteKey();
+    const list = Array.isArray(all[key]) ? all[key] : [];
+    list.push({ id:newOpId('note'), at:withTime ? Math.floor(songAudio.currentTime * 10) / 10 : null, text, createdAt:Date.now() });
+    all[key] = list.slice(-80);
+    saveNotes(all);
+    inp.value = '';
+    renderNotes();
+    toast('练习笔记已保存');
+}
+function seekNoteTime(at) {
+    try { songAudio.currentTime = at; if (songAudio.paused) songAudio.play().catch(() => {}); } catch (e) {}
+}
+function deleteNoteItem(id) {
+    const all = getNotes();
+    const key = noteKey();
+    all[key] = (all[key] || []).filter(n => n.id !== id);
+    saveNotes(all);
+    renderNotes();
+}
+
+const BACKUP_KEYS = [
+    'csy_favs','csy_queue','troupe_orders','csy_rating','csy_reacts','csy_history',
+    'csy_plays','csy_listen_total','csy_wishes','csy_checkin','csy_theme','csy_dark',
+    'csy_starfield','csy_danmaku','csy_cd_target','csy_support',
+    NOTES_KEY, PENDING_KEY, MUSIC_SNAPSHOT_KEY, MSG_SNAPSHOT_KEY, STOCK_SNAPSHOT_KEY
+];
+function openBackup() {
+    const r = document.getElementById('backupResult');
+    if (r) r.textContent = '';
+    document.getElementById('backupModal').classList.add('active');
+}
+function closeBackup() { document.getElementById('backupModal').classList.remove('active'); }
+function exportBackup() {
+    const payload = { app:'guntaodance', version:1, exportedAt:new Date().toISOString(), data:{} };
+    BACKUP_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) payload.data[k] = v; });
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const d = new Date();
+    const stamp = d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+    a.href = url;
+    a.download = 'guntaodance-backup-' + stamp + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const r = document.getElementById('backupResult');
+    if (r) r.textContent = '已导出 ' + Object.keys(payload.data).length + ' 项本地数据';
+}
+async function importBackup(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const r = document.getElementById('backupResult');
+    try {
+        const text = await file.text();
+        const obj = JSON.parse(text);
+        if (!obj || obj.app !== 'guntaodance' || !obj.data || typeof obj.data !== 'object') throw new Error('不是有效的棍涛舞团备份文件');
+        if (!confirm('恢复会覆盖同名本地数据，确定继续吗？')) { input.value = ''; return; }
+        let n = 0;
+        Object.keys(obj.data).forEach(k => {
+            if (!BACKUP_KEYS.includes(k)) return;
+            const v = obj.data[k];
+            localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+            n++;
+        });
+        if (r) r.textContent = '已恢复 ' + n + ' 项，刷新页面后生效';
+    } catch (e) {
+        if (r) r.textContent = '导入失败：' + (e && e.message ? e.message : String(e));
+    }
+    input.value = '';
+}
+
+/* ---------- 液态玻璃：内联生成位移贴图，完全离线可用 ---------- */
+const GLASS_KEY = 'csy_liquid_glass';
+function ensureGlassHost() {
+    let svg = document.getElementById('lgHost');
+    if (!svg) {
+        svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.id = 'lgHost';
+        svg.setAttribute('class', 'lg-host');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = '<filter id="lgRefract" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">'
+            + '<feImage id="lgMapImg" result="map" preserveAspectRatio="none" x="0" y="0" width="100%" height="100%"></feImage>'
+            + '<feDisplacementMap in="SourceGraphic" in2="map" scale="-24" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>'
+            + '</filter>';
+        document.body.appendChild(svg);
+    }
+    return svg;
+}
+function buildGlassMap() {
+    const w = 256, h = 128;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    const img = ctx.createImageData(w, h);
+    for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+            // 距最近边缘的归一化距离（圆角感知：角落更早进入折射带）
+            const nx = Math.abs((x / (w - 1)) * 2 - 1);
+            const ny = Math.abs((y / (h - 1)) * 2 - 1);
+            const edge = Math.max(nx, ny);
+            const corner = Math.min(1, (nx * nx + ny * ny) / 1.6); // 角落加权
+            const field = Math.min(1, edge * (0.9 + corner * 0.32));
+            const t = Math.pow(Math.max(0, (field - 0.5) / 0.5), 1.7);
+            // 叠加低频波纹，让折射边缘像液体一样有起伏而非笔直
+            const ripple = 1 + 0.16 * Math.sin((x / w) * Math.PI * 4 + (y / h) * Math.PI * 2)
+                             + 0.08 * Math.cos((y / h) * Math.PI * 5);
+            const sx = x < w / 2 ? -1 : 1;
+            const sy = y < h / 2 ? -1 : 1;
+            const i = (y * w + x) * 4;
+            img.data[i]   = Math.max(0, Math.min(255, 128 + sx * 62 * t * ripple));
+            img.data[i+1] = Math.max(0, Math.min(255, 128 + sy * 62 * t * ripple));
+            img.data[i+2] = 128;
+            img.data[i+3] = 255;
+        }
+    }
+    ctx.putImageData(img, 0, 0);
+    const host = ensureGlassHost();
+    const feImg = host.querySelector('#lgMapImg');
+    if (feImg) {
+        const url = c.toDataURL('image/png');
+        feImg.setAttribute('href', url);
+        feImg.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', url);
+    }
+}
+const GLASS_CFG_KEY = 'csy_glass_cfg';
+const GLASS_DEFAULT = { on: true, alpha: 72, blur: 16, refract: 32 };
+let glassCfg = Object.assign({}, GLASS_DEFAULT);
+
+function loadGlassCfg() {
+    try {
+        const raw = localStorage.getItem(GLASS_CFG_KEY);
+        if (raw) glassCfg = Object.assign({}, GLASS_DEFAULT, JSON.parse(raw));
+        else glassCfg.on = localStorage.getItem(GLASS_KEY) !== '0';
+    } catch (e) { glassCfg = Object.assign({}, GLASS_DEFAULT); }
+}
+function saveGlassCfg() { try { localStorage.setItem(GLASS_CFG_KEY, JSON.stringify(glassCfg)); } catch (e) {} }
+function isGlassActive() { return !isLiteMode() && !!glassCfg.on; }
+function applyGlassVars() {
+    const av = Number(glassCfg.alpha);
+    const a = Math.max(0, Math.min(1, (100 - (Number.isFinite(av) ? av : 72)) / 100));
+    const bv = Number(glassCfg.blur), rv = Number(glassCfg.refract);
+    const root = document.documentElement.style;
+    root.setProperty('--lg-alpha-top', (a * 0.85).toFixed(3));
+    root.setProperty('--lg-alpha-mid', (a * 0.58).toFixed(3));
+    root.setProperty('--lg-alpha-bottom', (a * 0.30).toFixed(3));
+    root.setProperty('--lg-blur', (Number.isFinite(bv) ? bv : 16) + 'px');
+    const dm = document.querySelector('#lgRefract feDisplacementMap');
+    if (dm) dm.setAttribute('scale', String(-(Number.isFinite(rv) ? rv : 32)));
+}
+function updateGlassPanel() {
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setVal('lgAlpha', glassCfg.alpha); setVal('lgBlur', glassCfg.blur); setVal('lgRefract', glassCfg.refract);
+    setText('lgAlphaVal', glassCfg.alpha + '%'); setText('lgBlurVal', glassCfg.blur + 'px'); setText('lgRefractVal', String(glassCfg.refract));
+    const sw = document.getElementById('lgSwitch');
+    if (sw) { sw.textContent = glassCfg.on ? '开' : '关'; sw.classList.toggle('on', !!glassCfg.on); }
+}
+function toggleGlassPanel(e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    if (isLiteMode()) return;
+    const p = document.getElementById('glassPop');
+    if (!p) return;
+    const open = !p.classList.contains('open');
+    p.classList.toggle('open', open);
+    if (open) updateGlassPanel();
+}
+function closeGlassPanel() {
+    const p = document.getElementById('glassPop');
+    if (p) p.classList.remove('open');
+}
+document.addEventListener('click', e => {
+    const p = document.getElementById('glassPop');
+    if (!p || !p.classList.contains('open')) return;
+    if (p.contains(e.target)) return;
+    if (e.target && e.target.closest && e.target.closest('#glassBtn')) return;
+    closeGlassPanel();
+});
+function glassTargets() {
+    return document.querySelectorAll('.topbar, .player-bar, .sync-dock, .toolbox, .modal-dialog, .viz-wrap, .folia-container, .pick-card');
+}
+function applyLiquidGlass(on) {
+    const enabled = !!on && !isLiteMode();
+    glassTargets().forEach(el => el.classList.toggle('liquid-glass', enabled));
+    if (enabled) { ensureGlassHost(); buildGlassMap(); applyGlassVars(); }
+    try { localStorage.setItem(GLASS_KEY, enabled ? '1' : '0'); } catch (e) {}
+    const btn = document.getElementById('toolGlass');
+    if (btn) btn.classList.toggle('on', enabled);
+    updateGlassPanel();
+}
+function toggleLiquidGlass() {
+    if (isLiteMode()) return;
+    glassCfg.on = !glassCfg.on;
+    saveGlassCfg();
+    applyLiquidGlass(glassCfg.on);
+    toast(glassCfg.on ? '液态玻璃已开启 🫧' : '液态玻璃已关闭');
+}
+function setGlassCfg(key, value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return;
+    glassCfg[key] = num;
+    saveGlassCfg();
+    applyGlassVars();
+    applyLiquidGlass(isGlassActive());
+}
+function resetGlassCfg() {
+    glassCfg = Object.assign({}, GLASS_DEFAULT);
+    saveGlassCfg();
+    applyGlassVars();
+    applyLiquidGlass(isGlassActive());
+    updateGlassPanel();
+    toast('液态玻璃已恢复默认 🫧');
+}
+/* 鼠标跟随高光：玻璃元素高光点随指针移动，制造光线透过玻璃的感觉。
+   用事件委托 + rAF 节流，避免给 76 个元素各绑一个监听器。 */
+let lgHoverEl = null, lgPointerPending = false;
+const lgGlassSelector = '.topbar, .player-bar, .sync-dock, .toolbox, .modal-dialog, .viz-wrap, .folia-container, .pick-card';
+function lgUpdateHighlight() {
+    lgPointerPending = false;
+    if (!lgHoverEl || !isGlassActive()) return;
+    const r = lgHoverEl.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const mx = ((lgLastX - r.left) / r.width * 100).toFixed(1);
+    const my = ((lgLastY - r.top) / r.height * 100).toFixed(1);
+    lgHoverEl.style.setProperty('--lg-mx', mx + '%');
+    lgHoverEl.style.setProperty('--lg-my', my + '%');
+}
+let lgLastX = 0, lgLastY = 0;
+document.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || !isGlassActive()) return;
+    const el = e.target && e.target.closest ? e.target.closest(lgGlassSelector) : null;
+    if (el !== lgHoverEl) {
+        if (lgHoverEl) { lgHoverEl.style.removeProperty('--lg-mx'); lgHoverEl.style.removeProperty('--lg-my'); }
+        lgHoverEl = el;
+    }
+    if (!el) return;
+    lgLastX = e.clientX; lgLastY = e.clientY;
+    if (!lgPointerPending) { lgPointerPending = true; requestAnimationFrame(lgUpdateHighlight); }
+}, { passive:true });
+
+function initLiquidGlass() {
+    loadGlassCfg();
+    ensureGlassHost();
+    applyGlassVars();
+    applyLiquidGlass(isGlassActive());
+    updateGlassPanel();
+    let t = null;
+    window.addEventListener('resize', () => {
+        if (!isGlassActive()) return;
+        clearTimeout(t);
+        t = setTimeout(buildGlassMap, 300);
+    }, { passive:true });
+}
+
+/* ---------- 可替换背景：存在 Backdrop.jpg 才启用，缺失时静默保留原背景 ---------- */
+function initBackdrop() {
+    const el = document.getElementById('bgBackdrop');
+    if (!el) return;
+    const probe = new Image();
+    probe.onload = () => el.classList.add('on');
+    probe.onerror = () => el.classList.remove('on');
+    probe.src = 'Backdrop.jpg';
+}
+
+/* ============================================================
    初始化新功能
    ============================================================ */
 window.addEventListener('DOMContentLoaded', () => {
     initDark();
     initStarfield();
+    initLiquidGlass();
+    const savedRate = parseFloat(localStorage.getItem('csy_rate'));
+    if (Number.isFinite(savedRate) && PLAYBACK_RATES.includes(savedRate)) {
+        rateIdx = PLAYBACK_RATES.indexOf(savedRate);
+        songAudio.playbackRate = savedRate;
+    }
+    updateRateBtn();
+    updateABBtn();
     renderRating();
     updateQueueBadge();
     renderWishes();
@@ -3825,13 +4632,28 @@ window.addEventListener('DOMContentLoaded', () => {
     songAudio.addEventListener('play', () => { if (document.getElementById('fullViz').classList.contains('open')) startFullViz(); });
     // 切歌/结束结算听歌时长
     window.addEventListener('beforeunload', endListen);
+
+    // 网络恢复/中断：自动同步并提示状态
+    window.addEventListener('online', () => {
+        if (location.protocol !== 'file:' && NET_STATE !== 'online') fetchMusicList();
+    });
+    window.addEventListener('offline', () => setNetState('offline', '网络连接中断'));
+    // 离线时周期性探测恢复（file:// 不探测）
+    setInterval(() => {
+        if (NET_STATE === 'offline' && location.protocol !== 'file:' && navigator.onLine !== false) fetchMusicList();
+    }, 30000);
+
+    document.getElementById('syncModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeSyncCenter(); });
+    document.getElementById('backupModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeBackup(); });
+    document.getElementById('notesModal').addEventListener('click', e => { if (e.target === e.currentTarget) closePracticeNotes(); });
 });
 
 // 初始化
 window.addEventListener('DOMContentLoaded', () => {
     checkDevice();
-    csyMessages = []; // 留言一律从云端拉取，不再读本地缓存
     try { localStorage.removeItem('csy_messages'); } catch (e) {}
+    initOfflineLayer();
+    initBackdrop();
     csySupportCount = parseInt(localStorage.getItem('csy_support') || '0');
     setLang('zh');
     initTheme();
@@ -3849,12 +4671,6 @@ window.addEventListener('DOMContentLoaded', () => {
     setTimeout(tryPlayBgm, 300);
     showResumeBar();
 
-    // 恢复歌词字号偏好
-    (function initLyricsFont() {
-        const saved = parseFloat(localStorage.getItem('csy_lyrics_font'));
-        const box = document.getElementById('lyricsBox');
-        if (box && !isNaN(saved)) box.style.setProperty('--lyrics-font', saved + 'rem');
-    })();
     // 恢复定时关闭（若页面刷新时仍在倒计时内）
     (function initSleepTimer() {
         const deadline = parseInt(localStorage.getItem('csy_sleep'));
