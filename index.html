@@ -102,6 +102,13 @@ body.cute .topbar { background:rgba(255,245,251,0.78); }
 
 /* 点播区 */
 .pick-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:16px; max-width:900px; margin:0 auto; }
+/* 语言分区标题 */
+.lang-section { grid-column:1 / -1; display:flex; align-items:center; gap:12px; margin:8px 0 2px; }
+.lang-section:first-child { margin-top:0; }
+.lang-section-title { font-family:var(--serif); font-size:1.15rem; color:var(--blue); letter-spacing:.16em; white-space:nowrap; }
+.lang-section-badge { font-size:.68rem; letter-spacing:.08em; color:var(--ink-faint); border:1px solid var(--line-strong); border-radius:999px; padding:2px 10px; }
+.lang-section-line { flex:1; height:1px; background:linear-gradient(to right, var(--line-strong), transparent); }
+body[data-dark="true"] .lang-section-title { color:var(--blue-soft); }
 .pick-card { position:relative; background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:22px 14px; text-align:center; cursor:pointer; user-select:none; min-height:110px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease, background .3s ease; }
 .pick-card:hover { transform:translateY(-4px); border-color:var(--blue-soft); box-shadow:var(--shadow-soft); }
 .pick-card.active { border-color:var(--blue); background:rgba(95,143,208,0.12); box-shadow:0 0 22px var(--blue-glow); }
@@ -607,15 +614,15 @@ body[data-dark="true"] .notes-input { background:rgba(255,255,255,.06); }
     background:linear-gradient(to bottom, rgba(255,255,255,.26) 0%, transparent 10%, transparent 90%, rgba(255,255,255,.12) 100%);
     opacity:.85;
 }
+/* 静态斜向高光：不使用无限动画，避免持续重绘导致整页闪烁 */
 .liquid-glass::after {
     content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-    background:linear-gradient(112deg,transparent 18%,rgba(255,255,255,.30) 42%,rgba(255,255,255,.06) 55%,transparent 78%);
-    background-size:240% 100%; opacity:.65; animation:lgFlow 9s linear infinite;
+    background:linear-gradient(112deg,transparent 14%,rgba(255,255,255,.30) 38%,rgba(255,255,255,.06) 52%,transparent 74%);
+    opacity:.65;
 }
-@keyframes lgFlow { 0% { background-position:150% 0; } 100% { background-position:-70% 0; } }
-@supports (backdrop-filter: url("#lgRefract")) {
-    .liquid-glass { backdrop-filter:blur(var(--lg-blur,16px)) saturate(1.9) brightness(1.08) url(#lgRefract); }
-}
+/* 注意：不要把 SVG feDisplacementMap 滤镜（url(#lgRefract)）挂到 backdrop-filter 上。
+   在 Chromium/Edge 中，76 个元素同时挂载会导致每帧重算、画面持续闪烁并严重掉帧。
+   玻璃质感改由静态渐变 + 高光 + 模糊实现，折射贴图逻辑保留但不再激活。 */
 body[data-dark="true"] .liquid-glass {
     background:
         radial-gradient(140% 120% at var(--lg-mx) var(--lg-my), rgba(255,255,255,.10) 0%, rgba(255,255,255,.03) 32%, transparent 58%),
@@ -1626,7 +1633,8 @@ const SONG_NAMES = [
     '2 Phút Hơn (KAIZ Remix)', 'APT.', 'Be What You Wanna Be', 'Catch My Breath',
     'Closer', 'Counting Stars', 'Cry For Me (feat. Ami)', 'Everywhere We Go', 'Lemon Tree',
     'Nevada', 'Poker Face (Remixes)', 'Shape of You', 'Sold Out', 'Take Me Hand',
-    'Teeth', 'That Girl', 'The Nights', 'The Other Side Of Paradise（天堂彼岸）', 'We Don\'t Talk Anymore'
+    'Teeth', 'That Girl', 'The Nights', 'The Other Side Of Paradise（天堂彼岸）', 'We Don\'t Talk Anymore',
+    'Apple And Cinnamon', 'Bad Apple', 'Tek It (I Watch the Moon)', 'Thank you for dears.', 'This One (Crying Like A Child)', '晴天'
 ];
 const SONG_ARTISTS = [
     '', '', '', '', '',
@@ -1641,7 +1649,8 @@ const SONG_ARTISTS = [
     'Pháo', 'ROSÉ & Bruno Mars', 'Darin', 'Kelly Clarkson',
     'The Chainsmokers & Halsey', 'OneRepublic', 'Michita (ミチタ)', '陈冠希 & MC仁 & 厨房仔 & 应采儿', "Fool's Garden",
     'Vicetone', 'Lady Gaga', 'Ed Sheeran', 'Hawk Nelson & Jonathan Steingard', 'DAISHI DANCE & Cécile Corbel',
-    '5 Seconds Of Summer', 'Olly Murs', 'Avicii', 'Glass Animals', 'Charlie Puth & Selena Gomez'
+    '5 Seconds Of Summer', 'Olly Murs', 'Avicii', 'Glass Animals', 'Charlie Puth & Selena Gomez',
+    'Utada', 'La Mer & DJariium & Pao7oO', 'Cafuné', 'GET IN THE RING', 'Utada', '周杰伦'
 ];
 
 /* ============================================================
@@ -1667,13 +1676,17 @@ let LAST_SYNC_AT = 0;
 let SYNC_NOTE = '';
 
 function builtinTracks() {
-    return SONG_NAMES.map((name, i) => ({
-        id: 'repo-' + (i + 1),
-        name: name,
-        artist: SONG_ARTISTS[i] || '',
-        src: (i + 1) + '.mp3',
-        type: 'repo'
-    }));
+    return SONG_NAMES.map((name, i) => {
+        const t = { name, artist: SONG_ARTISTS[i] || '', src: (i + 1) + '.mp3' };
+        return {
+            id: 'repo-' + (i + 1),
+            name: name,
+            artist: SONG_ARTISTS[i] || '',
+            src: (i + 1) + '.mp3',
+            type: 'repo',
+            lang: guessTrackLang(t)
+        };
+    });
 }
 /* 离线时只保留站点内可直接播放的曲目；没有可用本地曲目时退回内置清单，
    保证点播页永不空白。云端远程曲目不会被当作可播源。 */
@@ -1712,6 +1725,23 @@ function trackId(i) {
     const t = trackAt(i);
     return (t && t.id) ? t.id : ('repo-' + (i + 1));
 }
+function trackLang(i) {
+    const t = trackAt(i);
+    if (!t) return 'foreign';
+    return (t.lang === 'zh' || t.lang === 'foreign') ? t.lang : guessTrackLang(t);
+}
+/* 曲目在其所属语言分区内的序号（从 1 开始），用于卡片左上角显示 */
+function trackNoInLang(i) {
+    const lang = trackLang(i);
+    let n = 0;
+    const list = currentTracks();
+    for (let k = 0; k <= i && k < list.length; k++) {
+        const t = list[k];
+        const l = (t.lang === 'zh' || t.lang === 'foreign') ? t.lang : guessTrackLang(t);
+        if (l === lang) n++;
+    }
+    return n;
+}
 function trackSrc(i) {
     const t = trackAt(i);
     if (!t) return (i + 1) + '.mp3';
@@ -1742,16 +1772,29 @@ function safeJSONSet(key, val) {
     try { localStorage.setItem(key, JSON.stringify(val)); return true; }
     catch (e) { return false; }
 }
+/* 曲目语言分区：'zh' 中文区 / 'foreign' 外语区。
+   云端与种子快照带 lang 字段；旧缓存无 lang 时按歌名兜底判断。 */
+const LANG_FORCE_FOREIGN = ['48.mp3','58.mp3','20.mp3','47.mp3','23.mp3'];
+function guessTrackLang(t) {
+    const key = String((t && t.src) || '');
+    if (LANG_FORCE_FOREIGN.indexOf(key) >= 0) return 'foreign';
+    const s = ((t && t.name) || '') + ' ' + ((t && t.artist) || '');
+    if (/[ぁ-ゟァ-ヿ]/.test(s)) return 'foreign';       // 日文假名 → 外语区
+    if (/[\u4e00-\u9fa5]/.test(s)) return 'zh';        // 中文汉字 → 中文区
+    return 'foreign';
+}
 function normalizeTrackClient(t) {
     if (!t || typeof t !== 'object') return null;
     const src = String(t.src || '').trim();
     if (!src || src.length > 300) return null;
+    const lang = (t.lang === 'zh' || t.lang === 'foreign') ? t.lang : guessTrackLang(t);
     return {
         id: String(t.id || src).slice(0, 160),
         name: String(t.name || '').trim().slice(0, 120),
         artist: String(t.artist || '').trim().slice(0, 120),
         src,
-        type: t.type === 'qiniu' ? 'qiniu' : 'repo'
+        type: t.type === 'qiniu' ? 'qiniu' : 'repo',
+        lang
     };
 }
 function fmtClock(ts) {
@@ -1761,6 +1804,19 @@ function fmtClock(ts) {
 }
 function loadMusicSnapshot() {
     let snap = safeJSONGet(MUSIC_SNAPSHOT_KEY, null);
+    // 仅本地文件模式：随站点分发的新种子快照若比本地缓存更新，则覆盖旧缓存，
+    // 让新增曲目无需用户手动清缓存即可显示。在线模式不受影响，仍以云端拉取为准。
+    if (location.protocol === 'file:') {
+        const seed0 = window.GUNTAO_SEED_SNAPSHOT;
+        if (seed0 && seed0.music && Array.isArray(seed0.music.tracks) && seed0.music.tracks.length) {
+            const seedAt = Number(seed0.syncedAt) || 0;
+            const snapAt = snap ? (Number(snap.syncedAt) || 0) : 0;
+            if (seedAt > snapAt) {
+                snap = { version:1, tracks:seed0.music.tracks, updatedAt:seed0.music.updatedAt || null, syncedAt:seedAt };
+                safeJSONSet(MUSIC_SNAPSHOT_KEY, snap);
+            }
+        }
+    }
     if (!snap || !Array.isArray(snap.tracks) || !snap.tracks.length) {
         const seed = window.GUNTAO_SEED_SNAPSHOT;
         if (seed && seed.music && Array.isArray(seed.music.tracks) && seed.music.tracks.length) {
@@ -2089,24 +2145,42 @@ function isDevMode() { return localStorage.getItem('csy_dev_mode') === '1'; }
 function unlockDevMode() { localStorage.setItem('csy_dev_mode', '1'); }
 function lockDevMode() { localStorage.removeItem('csy_dev_mode'); }
 
+const LANG_SECTIONS = [
+    { key: 'zh', title: '中文区', badge: '华语' },
+    { key: 'foreign', title: '外语区', badge: '外语' }
+];
 function renderPick() {
     const grid = document.getElementById('pickGrid');
     if (!grid) return;
     const count = trackCount();
     const favs = getFavs();
-    let html = '';
+    const glassOn = typeof isGlassActive === 'function' && isGlassActive();
+    // 按语言分区收集曲目，各区独立编号
+    const buckets = { zh: [], foreign: [] };
     for (let i = 0; i < count; i++) {
-        const name = trackName(i);
-        const fav = favs.includes(trackId(i));
-        const offlineHidden = !isTrackAvailableOffline(i);
-        const glassOn = typeof isGlassActive === 'function' && isGlassActive();
-        html += `<div class="pick-card ${glassOn ? 'liquid-glass' : ''} ${offlineHidden ? 'hidden' : ''}" data-index="${i}" onclick="selectPick(${i})">
-                    <span class="fav-mark ${fav ? 'on' : ''}" onclick="toggleFavFromCard(event, ${i})">${fav ? '♥' : '♡'}</span>
-                    <span class="queue-mark" onclick="event.stopPropagation();addToQueue(${i})" title="加入播放队列">➕</span>
-                    <div class="pick-num">${String(i + 1).padStart(2, '0')}</div>
-                    <div class="pick-name">${name}</div>
-                 </div>`;
+        buckets[trackLang(i)].push(i);
     }
+    let html = '';
+    LANG_SECTIONS.forEach(sec => {
+        const items = buckets[sec.key];
+        if (!items.length) return;
+        html += `<div class="lang-section" data-lang="${sec.key}">
+                    <span class="lang-section-title">${sec.title}</span>
+                    <span class="lang-section-badge">${sec.badge} · ${items.length}</span>
+                    <span class="lang-section-line"></span>
+                 </div>`;
+        items.forEach((i, idx) => {
+            const name = trackName(i);
+            const fav = favs.includes(trackId(i));
+            const offlineHidden = !isTrackAvailableOffline(i);
+            html += `<div class="pick-card ${glassOn ? 'liquid-glass' : ''} ${offlineHidden ? 'hidden' : ''}" data-index="${i}" data-lang="${sec.key}" onclick="selectPick(${i})">
+                        <span class="fav-mark ${fav ? 'on' : ''}" onclick="toggleFavFromCard(event, ${i})">${fav ? '♥' : '♡'}</span>
+                        <span class="queue-mark" onclick="event.stopPropagation();addToQueue(${i})" title="加入播放队列">➕</span>
+                        <div class="pick-num">${String(idx + 1).padStart(2, '0')}</div>
+                        <div class="pick-name">${name}</div>
+                     </div>`;
+        });
+    });
     grid.innerHTML = html;
     const activeEl = grid.querySelector('.pick-card[data-index="' + currentIndex + '"]');
     if (activeEl) activeEl.classList.add('active');
@@ -2252,6 +2326,14 @@ function applyPickFilter() {
         const okSearch = !pickSearchTerm || name.includes(pickSearchTerm);
         const okFav = !pickFavOnly || favs.includes(trackId(i));
         card.style.display = (okSearch && okFav) ? '' : 'none';
+    });
+    // 分区标题：该区无可见卡片时一并隐藏
+    document.querySelectorAll('#pickGrid .lang-section').forEach(sec => {
+        const lang = sec.dataset.lang;
+        const cards = document.querySelectorAll('#pickGrid .pick-card[data-lang="' + lang + '"]');
+        let anyVisible = false;
+        cards.forEach(c => { if (c.style.display !== 'none') anyVisible = true; });
+        sec.style.display = anyVisible ? '' : 'none';
     });
 }
 
@@ -3088,7 +3170,8 @@ function loadAndPlay(index) {
     const titleEl = document.getElementById('pbTitle');
     if (titleEl) {
         const artist = trackArtist(index);
-        titleEl.textContent = dict.nowPlaying + ' · ' + String(index + 1).padStart(2, '0') + ' · ' + trackName(index) + (artist ? ' · ' + artist : '');
+        const langTag = trackLang(index) === 'zh' ? '中文' : '外语';
+        titleEl.textContent = dict.nowPlaying + ' · ' + langTag + String(trackNoInLang(index)).padStart(2, '0') + ' · ' + trackName(index) + (artist ? ' · ' + artist : '');
     }
     updateFavBtn();
 }
@@ -4425,6 +4508,8 @@ function ensureGlassHost() {
     return svg;
 }
 function buildGlassMap() {
+    // 折射滤镜已从 backdrop-filter 移除（会导致整页闪烁），无需再生成位移贴图
+    return;
     const w = 256, h = 128;
     const c = document.createElement('canvas');
     c.width = w; c.height = h;

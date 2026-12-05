@@ -39,6 +39,7 @@ function normalizeTrack(t) {
         artist: String(t.artist || '').trim().slice(0, 120),
         src: src,
         type: t.type === 'qiniu' ? 'qiniu' : 'repo',
+        lang: t.lang === 'zh' ? 'zh' : 'foreign',
         lrc: String(t.lrc || '').trim().slice(0, 300)
     };
 }
