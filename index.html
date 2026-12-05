@@ -477,6 +477,15 @@ body[data-theme="sunset"] { --blue:#e0854a; --blue-soft:#f7cfae; --blue-glow:rgb
 .pb-locate { border:none; background:none; font-size:1rem; color:var(--blue); cursor:pointer; padding:4px 6px; border-radius:8px; transition:all .3s ease; flex-shrink:0; }
 .pb-locate:hover { background:rgba(95,143,208,.14); box-shadow:0 0 12px var(--blue-glow); }
 .pb-btn.pb-sleep-on { border-color:var(--pink); color:var(--pink); box-shadow:0 0 14px var(--pink-glow); }
+.pb-btn.pb-start-on { border-color:var(--blue); color:var(--blue); box-shadow:0 0 14px var(--blue-glow); }
+.start-schedule-form { margin-top:18px; text-align:left; }
+.start-schedule-label { display:block; margin-bottom:8px; color:var(--ink-soft); font-size:.78rem; }
+.start-schedule-input { box-sizing:border-box; width:100%; padding:12px 14px; border:1px solid var(--line-strong); border-radius:12px; background:rgba(255,255,255,.7); color:var(--ink); color-scheme:light; font-family:var(--sans); font-size:.86rem; outline:none; }
+.start-schedule-input:focus { border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-glow); }
+.start-schedule-track { margin-top:14px; padding:11px 13px; border:1px solid var(--line); border-radius:12px; color:var(--ink-soft); background:var(--paper); font-size:.78rem; line-height:1.7; overflow-wrap:anywhere; }
+.start-schedule-status { min-height:22px; margin-top:12px; color:var(--blue); font-size:.76rem; line-height:1.7; }
+.start-schedule-note { margin:14px 0 0; color:var(--ink-faint); font-size:.7rem; line-height:1.8; }
+body[data-dark="true"] .start-schedule-input { background:rgba(255,255,255,.06); color-scheme:dark; }
 @keyframes pulseCard { 0% { box-shadow:0 0 0 0 var(--blue-glow); } 70% { box-shadow:0 0 0 12px rgba(95,143,208,0); } 100% { box-shadow:0 0 0 0 rgba(95,143,208,0); } }
 .pick-card.locate-pulse { animation:pulseCard 1.15s ease 2; }
 
@@ -870,6 +879,7 @@ body.lite-mode #glassBtn, body.lite-mode #toolGlass, body.lite-mode .glass-pop {
             <button class="pb-btn" onclick="locateCurrentCard()" title="定位当前歌曲">🎯</button>
             <button class="pb-btn" onclick="openHistory()" title="最近播放">🕘</button>
             <button class="pb-btn" id="pbSleepBtn" onclick="toggleSleepPop(event)" title="定时关闭">⏰</button>
+            <button class="pb-btn" id="pbStartBtn" onclick="openStartScheduler()" title="定时开始播放">⏳</button>
             <span class="pb-sep"></span>
             <button class="pb-btn" id="pbModeBtn" onclick="cyclePlayMode()" title="播放模式">▶️</button>
             <button class="pb-btn pb-rate" id="pbRateBtn" onclick="cyclePlaybackRate()" title="播放速度">1.0×</button>
@@ -1208,6 +1218,26 @@ body.lite-mode #glassBtn, body.lite-mode #toolGlass, body.lite-mode .glass-pop {
         <h3 class="modal-title" id="historyTitle">最近播放</h3>
         <p class="modal-sub" id="historySub">最近听过的歌曲都在这里</p>
         <div id="historyContent"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="startScheduleModal">
+    <div class="modal-dialog" style="max-width:440px;">
+        <button class="modal-close" onclick="closeStartScheduler()" aria-label="关闭">✕</button>
+        <h3 class="modal-title">定时开始播放</h3>
+        <p class="modal-sub">在指定的日期和时间自动播放音乐</p>
+        <div class="start-schedule-form">
+            <label class="start-schedule-label" for="startScheduleTime">开始时间</label>
+            <input class="start-schedule-input" id="startScheduleTime" type="datetime-local" step="60">
+            <div class="start-schedule-track" id="startScheduleTrack"></div>
+            <div class="start-schedule-status" id="startScheduleStatus" role="status"></div>
+            <div class="sync-actions">
+                <button class="pill pill-solid" id="startScheduleSaveBtn" onclick="saveStartSchedule()">保存定时</button>
+                <button class="pill pill-solid hidden" id="startScheduleRetryBtn" onclick="retryScheduledStart()">▶ 立即播放</button>
+                <button class="pill hidden" id="startScheduleCancelBtn" onclick="cancelStartSchedule()">取消定时</button>
+            </div>
+            <p class="start-schedule-note">请保持本页面打开，锁屏或浏览器节能模式可能延迟触发。若浏览器拦截自动播放，到点后点击“立即播放”即可。</p>
+        </div>
     </div>
 </div>
 
@@ -2146,8 +2176,8 @@ function unlockDevMode() { localStorage.setItem('csy_dev_mode', '1'); }
 function lockDevMode() { localStorage.removeItem('csy_dev_mode'); }
 
 const LANG_SECTIONS = [
-    { key: 'zh', title: '中文区', badge: '华语' },
-    { key: 'foreign', title: '外语区', badge: '外语' }
+    { key: 'foreign', title: '外语区', badge: '外语' },
+    { key: 'zh', title: '中文区', badge: '华语' }
 ];
 function renderPick() {
     const grid = document.getElementById('pickGrid');
@@ -2765,6 +2795,7 @@ function cmdkCommands() {
     list.push({ icon: '🔀', text: '随机播放一首', hint: 'S', run: () => playRandom() });
     list.push({ icon: '⏭', text: '下一首', hint: '→', run: () => playNext() });
     list.push({ icon: '⏮', text: '上一首', hint: '←', run: () => playPrev() });
+    list.push({ icon: '⏳', text: '定时开始播放', hint: '播放器', run: () => openStartScheduler() });
     list.push({ icon: '🎨', text: '切换主题配色', hint: '外观', run: () => { cycleThemeNext(); } });
     list.push({ icon: '🐾', text: '切换可爱风 / 清爽风', hint: '外观', run: () => toggleSkin() });
     list.push({ icon: '📊', text: '切换可视化模式', hint: '频谱/波形', run: () => cycleVizMode() });
@@ -3133,11 +3164,12 @@ function tryNextAudio() {
     songAudio.src = audioCandidates[audioCandidateIdx++];
     const p = songAudio.play();
     if (p && typeof p.catch === 'function') p.catch(() => showPlayHint());
+    return p;
 }
 function playAudioWithFallback(index) {
     audioCandidates = audioCandidatesFor(index);
     audioCandidateIdx = 0;
-    tryNextAudio();
+    return tryNextAudio();
 }
 function handleAudioError() {
     if (audioCandidateIdx < audioCandidates.length) tryNextAudio();
@@ -3164,7 +3196,7 @@ function loadAndPlay(index) {
     
     stopBgm();
     
-    playAudioWithFallback(index);
+    const playResult = playAudioWithFallback(index);
 
     const dict = i18n[currentLang];
     const titleEl = document.getElementById('pbTitle');
@@ -3174,6 +3206,7 @@ function loadAndPlay(index) {
         titleEl.textContent = dict.nowPlaying + ' · ' + langTag + String(trackNoInLang(index)).padStart(2, '0') + ' · ' + trackName(index) + (artist ? ' · ' + artist : '');
     }
     updateFavBtn();
+    return playResult;
 }
 
 function selectPick(i) {
@@ -3348,6 +3381,150 @@ function cancelSleepTimer() {
     updateSleepBtn();
     document.getElementById('sleepPop').classList.remove('open');
     toast('已取消定时关闭');
+}
+
+/* ============================================================
+   定时开始播放：保存目标时间和曲目，刷新后继续倒计时
+   ============================================================ */
+const START_SCHEDULE_KEY = 'csy_start_schedule';
+let startSchedule = null, startScheduleTimer = null, startRetryIndex = -1;
+function localDateTimeValue(date) {
+    const d = date || new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+        + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function scheduledTrackIndex() {
+    if (startSchedule) {
+        const savedIdx = indexOfTrackId(startSchedule.trackId);
+        if (savedIdx >= 0 && isTrackAvailableOffline(savedIdx)) return savedIdx;
+    }
+    if (startRetryIndex >= 0 && trackAt(startRetryIndex) && isTrackAvailableOffline(startRetryIndex)) return startRetryIndex;
+    if (songAudio.src && trackAt(currentIndex) && isTrackAvailableOffline(currentIndex)) return currentIndex;
+    const idxs = visibleIndices();
+    return idxs.length ? idxs[0] : -1;
+}
+function updateStartScheduler() {
+    const btn = document.getElementById('pbStartBtn');
+    if (btn) btn.classList.toggle('pb-start-on', !!startSchedule);
+    const track = document.getElementById('startScheduleTrack');
+    const status = document.getElementById('startScheduleStatus');
+    const saveBtn = document.getElementById('startScheduleSaveBtn');
+    const retryBtn = document.getElementById('startScheduleRetryBtn');
+    const cancelBtn = document.getElementById('startScheduleCancelBtn');
+    if (!track || !status || !saveBtn || !retryBtn || !cancelBtn) return;
+    const idx = scheduledTrackIndex();
+    track.textContent = '到点播放：' + (idx >= 0 ? trackName(idx) + (trackArtist(idx) ? ' · ' + trackArtist(idx) : '') : '暂无可用曲目');
+    retryBtn.classList.toggle('hidden', startRetryIndex < 0 || !!startSchedule);
+    cancelBtn.classList.toggle('hidden', !startSchedule);
+    saveBtn.classList.toggle('hidden', startRetryIndex >= 0 && !startSchedule);
+    saveBtn.textContent = startSchedule ? '修改定时' : '保存定时';
+    if (startSchedule) {
+        const remain = Math.max(0, startSchedule.at - Date.now());
+        const total = Math.floor(remain / 1000);
+        const d = Math.floor(total / 86400);
+        const h = Math.floor(total % 86400 / 3600);
+        const m = Math.floor(total % 3600 / 60);
+        const s = total % 60;
+        const remainText = (d ? d + ' 天 ' : '') + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        status.textContent = '将于 ' + new Date(startSchedule.at).toLocaleString('zh-CN', { hour12:false }) + ' 开始 · 剩余 ' + remainText;
+    } else if (startRetryIndex >= 0) {
+        status.textContent = '已到设定时间，但浏览器拦截了自动播放。请点击“立即播放”。';
+    } else {
+        status.textContent = '';
+    }
+}
+function openStartScheduler() {
+    const input = document.getElementById('startScheduleTime');
+    if (startSchedule) input.value = localDateTimeValue(new Date(startSchedule.at));
+    else if (!input.value) input.value = localDateTimeValue(new Date(Date.now() + 5 * 60000));
+    input.min = localDateTimeValue(new Date());
+    updateStartScheduler();
+    document.getElementById('startScheduleModal').classList.add('active');
+    const toolbox = document.getElementById('toolbox');
+    if (toolbox) toolbox.classList.remove('open');
+}
+function closeStartScheduler() {
+    document.getElementById('startScheduleModal').classList.remove('active');
+}
+function saveStartSchedule() {
+    const input = document.getElementById('startScheduleTime');
+    const at = new Date(input.value).getTime();
+    if (!input.value || !Number.isFinite(at)) { toast('请选择有效的开始时间'); return; }
+    if (at <= Date.now()) { toast('开始时间必须晚于当前时间'); return; }
+    const idx = scheduledTrackIndex();
+    if (idx < 0) { toast('当前没有可播放的曲目'); return; }
+    startRetryIndex = -1;
+    startSchedule = { at:at, trackId:trackId(idx), name:trackName(idx) };
+    safeJSONSet(START_SCHEDULE_KEY, startSchedule);
+    armStartSchedule();
+    closeStartScheduler();
+    toast('已设定 ' + new Date(at).toLocaleString('zh-CN', { hour12:false }) + ' 开始播放');
+}
+function cancelStartSchedule() {
+    clearInterval(startScheduleTimer);
+    startScheduleTimer = null;
+    startSchedule = null;
+    startRetryIndex = -1;
+    try { localStorage.removeItem(START_SCHEDULE_KEY); } catch (e) {}
+    updateStartScheduler();
+    closeStartScheduler();
+    toast('已取消定时开始播放');
+}
+function finishScheduledStart(index, playResult) {
+    Promise.resolve(playResult).then(() => {
+        if (songAudio.paused) throw new Error('autoplay blocked');
+        startRetryIndex = -1;
+        closeStartScheduler();
+        updateStartScheduler();
+        toast('定时已到，开始播放《' + trackName(index) + '》');
+    }).catch(() => {
+        startRetryIndex = index;
+        updateStartScheduler();
+        openStartScheduler();
+    });
+}
+function checkStartSchedule() {
+    if (!startSchedule) return;
+    if (Date.now() < startSchedule.at) { updateStartScheduler(); return; }
+    const pending = startSchedule;
+    clearInterval(startScheduleTimer);
+    startScheduleTimer = null;
+    startSchedule = null;
+    try { localStorage.removeItem(START_SCHEDULE_KEY); } catch (e) {}
+    let idx = indexOfTrackId(pending.trackId);
+    if (idx < 0 || !isTrackAvailableOffline(idx)) idx = scheduledTrackIndex();
+    if (idx < 0) {
+        updateStartScheduler();
+        toast('定时时间已到，但当前没有可播放的曲目');
+        return;
+    }
+    try { secretAudio.pause(); } catch (e) {}
+    updateStartScheduler();
+    finishScheduledStart(idx, loadAndPlay(idx));
+}
+function retryScheduledStart() {
+    const idx = startRetryIndex;
+    if (idx < 0 || !trackAt(idx)) { toast('原定曲目不可用，请重新设置定时'); return; }
+    finishScheduledStart(idx, loadAndPlay(idx));
+}
+function armStartSchedule() {
+    clearInterval(startScheduleTimer);
+    startScheduleTimer = null;
+    updateStartScheduler();
+    if (!startSchedule) return;
+    startScheduleTimer = setInterval(checkStartSchedule, 1000);
+    checkStartSchedule();
+}
+function initStartScheduler() {
+    const saved = safeJSONGet(START_SCHEDULE_KEY, null);
+    if (saved && Number.isFinite(Number(saved.at)) && typeof saved.trackId === 'string') {
+        startSchedule = { at:Number(saved.at), trackId:saved.trackId, name:String(saved.name || '') };
+    } else {
+        try { localStorage.removeItem(START_SCHEDULE_KEY); } catch (e) {}
+    }
+    armStartSchedule();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkStartSchedule(); });
 }
 
 /* ============================================================
@@ -4441,7 +4618,7 @@ function deleteNoteItem(id) {
 const BACKUP_KEYS = [
     'csy_favs','csy_queue','troupe_orders','csy_rating','csy_reacts','csy_history',
     'csy_plays','csy_listen_total','csy_wishes','csy_checkin','csy_theme','csy_dark',
-    'csy_starfield','csy_danmaku','csy_cd_target','csy_support',
+    'csy_starfield','csy_danmaku','csy_cd_target','csy_support',START_SCHEDULE_KEY,
     NOTES_KEY, PENDING_KEY, MUSIC_SNAPSHOT_KEY, MSG_SNAPSHOT_KEY, STOCK_SNAPSHOT_KEY
 ];
 function openBackup() {
@@ -4755,6 +4932,7 @@ window.addEventListener('DOMContentLoaded', () => {
     setInterval(tickCountdown, 1000);
     setTimeout(tryPlayBgm, 300);
     showResumeBar();
+    initStartScheduler();
 
     // 恢复定时关闭（若页面刷新时仍在倒计时内）
     (function initSleepTimer() {
@@ -4831,6 +5009,9 @@ document.getElementById('imgModal').addEventListener('click', function(e) {
 });
 document.getElementById('historyModal').addEventListener('click', function(e) {
     if (e.target === e.currentTarget) closeHistory();
+});
+document.getElementById('startScheduleModal').addEventListener('click', function(e) {
+    if (e.target === e.currentTarget) closeStartScheduler();
 });
 document.getElementById('queueModal').addEventListener('click', function(e) {
     if (e.target === e.currentTarget) closeQueue();
