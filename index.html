@@ -1025,7 +1025,7 @@ body.lite-mode #glassBtn, body.lite-mode #toolGlass, body.lite-mode .glass-pop {
             <span class="jump-label" id="jumpFolia">前往 Folia 音乐空间</span>
             <span class="jump-arrow">→</span>
         </a>
-        <a class="jump-item" href="https://funthing.me" target="_blank" rel="noopener">
+        <a class="jump-item" href="https://funthing-pages.pages.dev" target="_blank" rel="noopener">
             <span class="jump-label" id="jumpNav">前往导航页</span>
             <span class="jump-arrow">→</span>
         </a>
@@ -2976,6 +2976,7 @@ async function fetchMessages() {
         const { res, data } = await apiGet('/api/messages');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         if (!data || !data.ok || !Array.isArray(data.messages)) throw new Error('bad payload');
+        if (data.degraded) { loadLocalSnapshots(); renderMessages(); return; } // 后端降级（KV 配额/未绑定），回退快照
         csyMessages = data.messages.slice().reverse(); // 服务器新→旧，转为旧→新
         msgLoadState = 'ok';
         safeJSONSet(MSG_SNAPSHOT_KEY, { messages:csyMessages.slice().reverse(), syncedAt:Date.now() });
@@ -3010,7 +3011,16 @@ async function submitMsg() {
             return;
         }
         const { res, data } = await apiPost('/api/messages', { name, text, clientId:opId });
-        if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        if (!res.ok || !data.ok) {
+            // 服务端明确拒绝（如 KV 配额/未绑定）：本地暂存，提示具体原因
+            enqueueOp({ id:opId, kind:'message', payload:{ name, text }, createdAt:Date.now() });
+            csyMessages.push({ name, text, time:new Date().toISOString(), device:deviceCodeOf(navigator.userAgent), pending:true });
+            msgLoadState = 'offline';
+            renderMessages();
+            nameEl.value = ''; textEl.value = '';
+            toast(data.message || '留言暂未发出，已保存在本地，恢复后自动同步');
+            return;
+        }
         nameEl.value = '';
         textEl.value = '';
         await fetchMessages(); // 发完立刻以云端为准刷新

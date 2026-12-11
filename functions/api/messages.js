@@ -50,15 +50,26 @@ export async function onRequest(context) {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
 
+  // KV 未绑定或配额耗尽时优雅降级：读返回空列表，写返回明确错误，避免 500 崩溃
+  if (!MESSAGES || typeof MESSAGES.list !== 'function') {
+    if (request.method === 'GET') return json({ ok: true, messages: [], degraded: 'kv-not-bound' });
+    if (request.method === 'POST') return json({ ok: false, error: 'kv-not-bound', message: '留言服务暂未绑定存储，请联系站点管理员' }, 503);
+  }
+
   if (request.method === 'GET') {
-    const list = await MESSAGES.list({ limit: MAX_MESSAGES + 100 });
-    const keys = list.keys.map(k => k.name).filter(n => n.startsWith('msg:')).sort().reverse(); // 新 → 旧
-    const messages = [];
-    for (const name of keys.slice(0, MAX_MESSAGES)) {
-      const item = await MESSAGES.get(name, 'json');
-      if (item && typeof item === 'object' && item.text) messages.push(item);
+    try {
+      const list = await MESSAGES.list({ limit: MAX_MESSAGES + 100 });
+      const keys = list.keys.map(k => k.name).filter(n => n.startsWith('msg:')).sort().reverse(); // 新 → 旧
+      const messages = [];
+      for (const name of keys.slice(0, MAX_MESSAGES)) {
+        const item = await MESSAGES.get(name, 'json');
+        if (item && typeof item === 'object' && item.text) messages.push(item);
+      }
+      return json({ ok: true, messages });
+    } catch (e) {
+      // KV 每日 list() 配额耗尽等情况：返回空列表 + 降级标记，前端回退本地快照
+      return json({ ok: true, messages: [], degraded: String(e && e.message || e).slice(0, 80) });
     }
-    return json({ ok: true, messages });
   }
 
   if (request.method === 'POST') {
@@ -71,12 +82,6 @@ export async function onRequest(context) {
     if (!text) return json({ ok: false, error: 'empty message' }, 400);
     const clientId = String(body.clientId || '').trim().slice(0, 80);
 
-    // 幂等：离线补交同一条留言时只保存一次
-    if (clientId) {
-      const cached = await MESSAGES.get('dedupe:' + clientId, 'json');
-      if (cached) return json({ ok: true, message: cached, deduplicated: true });
-    }
-
     const message = {
       name,
       text,
@@ -84,20 +89,34 @@ export async function onRequest(context) {
       device: deviceFromUA(request.headers.get('User-Agent')),
       ip: maskIp(request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For')),
     };
-    const key = 'msg:' + Date.now() + ':' + Math.random().toString(36).slice(2, 8);
-    await MESSAGES.put(key, JSON.stringify(message));
-    if (clientId) {
-      await MESSAGES.put('dedupe:' + clientId, JSON.stringify(message), { expirationTtl: 60 * 60 * 24 * 30 });
+
+    try {
+      // 幂等：离线补交同一条留言时只保存一次
+      if (clientId) {
+        const cached = await MESSAGES.get('dedupe:' + clientId, 'json');
+        if (cached) return json({ ok: true, message: cached, deduplicated: true });
+      }
+
+      const key = 'msg:' + Date.now() + ':' + Math.random().toString(36).slice(2, 8);
+      await MESSAGES.put(key, JSON.stringify(message));
+      if (clientId) {
+        await MESSAGES.put('dedupe:' + clientId, JSON.stringify(message), { expirationTtl: 60 * 60 * 24 * 30 });
+      }
+    } catch (e) {
+      return json({ ok: false, error: 'kv-write-failed', message: '留言写入失败，请稍后重试', detail: String(e && e.message || e).slice(0, 80) }, 503);
     }
 
-    // 超出上限时裁剪最旧的留言（去重键不参与计数）
-    const all = await MESSAGES.list({ limit: 600 });
-    const msgKeys = all.keys.map(k => k.name).filter(n => n.startsWith('msg:'));
-    if (msgKeys.length > MAX_MESSAGES) {
-      const sorted = msgKeys.sort(); // 旧 → 新
-      const toDelete = sorted.slice(0, msgKeys.length - MAX_MESSAGES);
-      await Promise.all(toDelete.map(n => MESSAGES.delete(n)));
-    }
+    // 裁剪最旧留言：非核心操作，失败不影响已成功写入的留言（KV list 配额可能耗尽）
+    try {
+      const all = await MESSAGES.list({ limit: 600 });
+      const msgKeys = all.keys.map(k => k.name).filter(n => n.startsWith('msg:'));
+      if (msgKeys.length > MAX_MESSAGES) {
+        const sorted = msgKeys.sort(); // 旧 → 新
+        const toDelete = sorted.slice(0, msgKeys.length - MAX_MESSAGES);
+        await Promise.all(toDelete.map(n => MESSAGES.delete(n)));
+      }
+    } catch (e) { /* 裁剪失败忽略，留言已保存 */ }
+
     return json({ ok: true, message });
   }
 
