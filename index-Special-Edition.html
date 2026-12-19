@@ -809,7 +809,7 @@ body.lite-mode #glassBtn, body.lite-mode #toolGlass, body.lite-mode .glass-pop {
 @media (max-width:640px) { .dl-grid { grid-template-columns:1fr; } }
 </style>
 </head>
-<body>
+<body data-dark="true">
 
 <!-- ===== 特别版开屏第 1 屏：免责声明（须勾选同意才能继续） ===== -->
 <div class="boot-modal hidden" id="disclaimerModal">
@@ -1860,7 +1860,13 @@ const SONG_NAMES = [
     'Closer', 'Counting Stars', 'Cry For Me (feat. Ami)', 'Everywhere We Go', 'Lemon Tree',
     'Nevada', 'Poker Face (Remixes)', 'Shape of You', 'Sold Out', 'Take Me Hand',
     'Teeth', 'That Girl', 'The Nights', 'The Other Side Of Paradise（天堂彼岸）', 'We Don\'t Talk Anymore',
-    'Apple And Cinnamon', 'Bad Apple', 'Tek It (I Watch the Moon)', 'Thank you for dears.', 'This One (Crying Like A Child)', '晴天'
+    'Apple And Cinnamon', 'Bad Apple', 'Tek It (I Watch the Moon)', 'Thank you for dears.', 'This One (Crying Like A Child)', '晴天',
+    'unhappy', 'RUNWAY (Explicit)', 'My Jealousy ～Original ver～', 'Lonely',
+    'Call You Tonight', 'Feelings', 'From The Start', 'Hong Kong (feat. 王菲季候风)', 'Hug me (抱我)',
+    'Love In The Dark', 'Normal No More (Explicit)', 'Paris In The Rain', 'Prairies (Explicit)', 'Super Star',
+    'Talking to the Moon', 'The Ocean Eye (Original Mix)', 'Wonderful U (Demo Version)', 'double take',
+    '一百種生活 (100 Ways To Live)', '下雨天', '你瞒我瞒', '再见太难', '因为你',
+    '孤独患者', '富士山下', '最佳损友', '红豆', '虚拟', '麦恩莉'
 ];
 const SONG_ARTISTS = [
     '', '', '', '', '',
@@ -1876,7 +1882,13 @@ const SONG_ARTISTS = [
     'The Chainsmokers & Halsey', 'OneRepublic', 'Michita (ミチタ)', '陈冠希 & MC仁 & 厨房仔 & 应采儿', "Fool's Garden",
     'Vicetone', 'Lady Gaga', 'Ed Sheeran', 'Hawk Nelson & Jonathan Steingard', 'DAISHI DANCE & Cécile Corbel',
     '5 Seconds Of Summer', 'Olly Murs', 'Avicii', 'Glass Animals', 'Charlie Puth & Selena Gomez',
-    'Utada', 'La Mer & DJariium & Pao7oO', 'Cafuné', 'GET IN THE RING', 'Utada', '周杰伦'
+    'Utada', 'La Mer & DJariium & Pao7oO', 'Cafuné', 'GET IN THE RING', 'Utada', '周杰伦',
+    's0rrow', 'Lady Gaga & Doechii', '3rd Coast, so fly, JC & 클래지콰이', 'NANA',
+    'Whitney Houston', 'Maroon 5', 'Laufey、Spencer Stewart', 'The Weeknd', '蔡徐坤',
+    'Adele', 'TYSM', 'LAUV', 'BoyWithUke、mxmtoon', 'S.H.E',
+    'Bruno Mars', 'Thomas Evans', 'AGA', 'Dhruv',
+    'AMIAN', '南拳妈妈', '陈柏宇', '利得汇', '方大同',
+    '陈奕迅', '陈奕迅', '陈奕迅', '王菲', '陈粒', '方大同'
 ];
 
 /* ============================================================
@@ -1901,14 +1913,20 @@ let NET_STATE = 'checking';
 let LAST_SYNC_AT = 0;
 let SYNC_NOTE = '';
 
+// 84.mp3 已移除，其后曲目沿用原文件名，曲目编号与文件名保持一致
+function songNumberAt(i) {
+    return (i + 1 < 84) ? (i + 1) : (i + 2);
+}
 function builtinTracks() {
     return SONG_NAMES.map((name, i) => {
-        const t = { name, artist: SONG_ARTISTS[i] || '', src: (i + 1) + '.mp3' };
+        const num = songNumberAt(i);
+        const src = num + '.mp3';
+        const t = { name, artist: SONG_ARTISTS[i] || '', src };
         return {
-            id: 'repo-' + (i + 1),
+            id: 'repo-' + num,
             name: name,
             artist: SONG_ARTISTS[i] || '',
-            src: (i + 1) + '.mp3',
+            src: src,
             type: 'repo',
             lang: guessTrackLang(t)
         };
@@ -2000,10 +2018,12 @@ function safeJSONSet(key, val) {
 }
 /* 曲目语言分区：'zh' 中文区 / 'foreign' 外语区。
    云端与种子快照带 lang 字段；旧缓存无 lang 时按歌名兜底判断。 */
-const LANG_FORCE_FOREIGN = ['48.mp3','58.mp3','20.mp3','47.mp3','23.mp3'];
+const LANG_FORCE_FOREIGN = ['48.mp3','58.mp3','20.mp3','47.mp3','23.mp3','73.mp3'];
+const LANG_FORCE_ZH = ['79.mp3'];
 function guessTrackLang(t) {
     const key = String((t && t.src) || '');
     if (LANG_FORCE_FOREIGN.indexOf(key) >= 0) return 'foreign';
+    if (LANG_FORCE_ZH.indexOf(key) >= 0) return 'zh';
     const s = ((t && t.name) || '') + ' ' + ((t && t.artist) || '');
     if (/[ぁ-ゟァ-ヿ]/.test(s)) return 'foreign';       // 日文假名 → 外语区
     if (/[\u4e00-\u9fa5]/.test(s)) return 'zh';        // 中文汉字 → 中文区
@@ -4093,7 +4113,7 @@ function closeAudioModal() {
 }
 
 /* ============================================================
-   暗色模式（切换 + 记忆 + 跟随系统）
+   暗色模式（切换 + 记忆 + 默认开启）
    ============================================================ */
 const DARK_KEY = 'csy_dark';
 function applyDark(on) {
@@ -4111,13 +4131,12 @@ function toggleDark() {
     toast(on ? '已开启暗色模式 🌙' : '已关闭暗色模式 ☀️');
 }
 function initDark() {
-    let on = false;
+    let on = true; // 默认进入暗色模式
     try {
         const saved = localStorage.getItem(DARK_KEY);
         if (saved === '1') on = true;
         else if (saved === '0') on = false;
-        else on = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    } catch (e) { on = false; }
+    } catch (e) { on = true; }
     applyDark(on);
 }
 
@@ -5085,8 +5104,8 @@ window.addEventListener('DOMContentLoaded', () => {
     renderRating();
     updateQueueBadge();
     renderWishes();
-    // 恢复粒子星空
-    if (localStorage.getItem(STARFIELD_KEY) === '1') { const c = window._starCtl; document.getElementById('starfield').style.display = 'block'; if (c) c.start(); document.getElementById('toolStar').classList.add('on'); }
+    // 恢复粒子星空（默认开启，仅用户手动关闭过才保持关闭）
+    if (localStorage.getItem(STARFIELD_KEY) !== '0') { const c = window._starCtl; document.getElementById('starfield').style.display = 'block'; if (c) c.start(); document.getElementById('toolStar').classList.add('on'); }
     // 恢复弹幕
     if (localStorage.getItem(DANMAKU_KEY) === '1') { danmakuOn = true; document.getElementById('danmakuLayer').style.display = 'block'; startDanmakuLoop(); document.getElementById('toolDanmaku').classList.add('on'); }
     // 工具箱点击外部关闭
@@ -5291,6 +5310,147 @@ document.addEventListener('keydown', (e) => {
             })
         }).catch(function(){});
     } catch (e) {}
+})();
+</script>
+
+<!-- ============================================================
+   桌面 exe 专属功能（仅 Electron 打包版生效，网页版整段跳过）
+   - 进入调试模式方式不变：校验码 betatext
+   - 超级管理员：校验码 Superaccount123456，无视一切限制，
+     仅本次运行有效，关闭程序后失效（sessionStorage 随窗口关闭清除）
+   - 允许时段：12:30–13:55、18:00–18:50
+   ============================================================ -->
+<script>
+(function () {
+    'use strict';
+    var DT = !!(window.guntaoDesktop && window.guntaoDesktop.isDesktop);
+    if (!DT) return; // 网页形式：完全不注入以下功能
+
+    function devOn() { return typeof isDevMode === 'function' && isDevMode(); }
+    function superOn() { try { return sessionStorage.getItem('csy_superadmin') === '1'; } catch (e) { return false; } }
+    function inWindow() {
+        var d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+        return (m >= 12 * 60 + 30 && m <= 13 * 60 + 55) || (m >= 18 * 60 && m <= 18 * 60 + 50);
+    }
+    function bypass() { return superOn() || inWindow(); } // 超管无视一切时段限制
+
+    /* 把状态同步给主进程：关闭程序时是否弹出「最小化到托盘 / 直接关闭」 */
+    function syncState() {
+        try {
+            window.guntaoDesktop.setState({
+                devMode: devOn(),
+                bypass: bypass(),
+                superAdmin: superOn(),
+                inWindow: inWindow(),
+                at: Date.now()
+            });
+        } catch (e) {}
+    }
+
+    /* ---------- 开屏跳过：免责声明 + 公告栏在允许时段(或超管)且不显示 ---------- */
+    var origBoot = window.initBootFlow;
+    window.initBootFlow = function () {
+        if (devOn() && bypass()) {
+            try {
+                ['disclaimerModal', 'bulletinModal'].forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) el.classList.add('hidden');
+                });
+                bootFlowActive = false;
+                if (typeof checkDevice === 'function') checkDevice(); // 设备模式照常
+            } catch (e) {}
+            syncState();
+            return;
+        }
+        return origBoot ? origBoot.apply(this, arguments) : undefined;
+    };
+
+    /* ---------- 超级管理员激活：复用校验码入口 ---------- */
+    var origVerify = window.verifyTicket;
+    window.verifyTicket = function () {
+        var inp = document.getElementById('verifyInput');
+        var raw = ((inp && inp.value) || '').trim();
+        if (raw.toLowerCase() === 'superaccount123456') {
+            try { sessionStorage.setItem('csy_superadmin', '1'); } catch (e) {}
+            var res = document.getElementById('verifyResult');
+            if (res) res.innerHTML = '<p class="dev">超级管理员已激活：无视一切限制（仅本次运行有效，关闭程序后失效）</p>';
+            if (typeof toast === 'function') toast('超级管理员已激活，已解除全部限制');
+            applyDesktopFeatures();
+            syncState();
+            return;
+        }
+        return origVerify ? origVerify.apply(this, arguments) : undefined;
+    };
+
+    /* ---------- 注入样式 ---------- */
+    var style = document.createElement('style');
+    style.textContent = [
+        '.gt-zone{position:relative}',
+        '.gt-video-box{width:100%;aspect-ratio:16/9;background:#0a0e1a;border-radius:20px;overflow:hidden;border:1px solid var(--line-strong);box-shadow:var(--shadow)}',
+        '.gt-video-box video{width:100%;height:100%;object-fit:contain;background:#000}',
+        '.gt-bili-open{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border:1px solid var(--blue);border-radius:12px;background:rgba(95,143,208,.12);color:var(--blue);font-size:.9rem;cursor:pointer;font-family:inherit;transition:all .3s ease}',
+        '.gt-bili-open:hover{background:var(--blue);color:#fff;box-shadow:0 0 18px var(--blue-glow)}',
+        '.gt-bili-frame{margin-top:18px;width:100%;height:70vh;min-height:480px;background:#0a0e1a;border-radius:18px;overflow:hidden;border:1px solid var(--line-strong);box-shadow:var(--shadow);display:flex;flex-direction:column}',
+        '.gt-bili-frame.hidden{display:none}',
+        '.gt-bili-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:rgba(255,255,255,.05);color:#fff;font-size:.82rem;letter-spacing:.06em}',
+        '.gt-bili-bar button{border:none;background:rgba(255,255,255,.12);color:#fff;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:.9rem}',
+        '.gt-bili-bar button:hover{background:var(--blue)}',
+        '.gt-bili-frame iframe{flex:1;width:100%;border:none;background:#0a0e1a}'
+    ].join('\n');
+    document.head.appendChild(style);
+
+    /* ---------- 注入视频区 + B站小窗口区 ---------- */
+    function ensureSections() {
+        if (document.getElementById('gtDesktopZones')) return;
+        var wrap = document.createElement('div');
+        wrap.id = 'gtDesktopZones';
+        wrap.innerHTML = [
+            '<section class="section reveal gt-zone" id="gtVideoZone">',
+            '  <div class="section-head"><p class="eyebrow">Backstage</p><h2 class="sec-title">舞团影像</h2><hr class="hair"></div>',
+            '  <div class="gt-video-box"><video id="gtDebugVideo" src="debug-video.mp4" muted loop playsinline autoplay controls></video></div>',
+            '</section>',
+            '<section class="section reveal gt-zone hidden" id="gtBiliZone">',
+            '  <div class="section-head"><p class="eyebrow">Live Room</p><h2 class="sec-title">哔哩哔哩</h2><hr class="hair"></div>',
+            '  <button class="gt-bili-open" id="gtBiliOpen">📺 打开 B站小窗口</button>',
+            '  <div class="gt-bili-frame hidden" id="gtBiliFrame">',
+            '    <div class="gt-bili-bar"><span>哔哩哔哩 · 内嵌小窗口</span><button id="gtBiliClose" title="关闭">✕</button></div>',
+            '    <iframe id="gtBiliIframe" title="Bilibili" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" referrerpolicy="no-referrer"></iframe>',
+            '  </div>',
+            '</section>'
+        ].join('\n');
+        var anchor = document.getElementById('music-space');
+        if (anchor && anchor.parentNode && anchor.nextSibling) anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+        else if (document.body) document.body.appendChild(wrap);
+
+        var open = document.getElementById('gtBiliOpen');
+        if (open) open.addEventListener('click', function () {
+            if (!bypass()) { if (typeof toast === 'function') toast('未到指定时间，请稍后再试'); return; }
+            var frame = document.getElementById('gtBiliFrame');
+            var ifr = document.getElementById('gtBiliIframe');
+            if (frame) frame.classList.remove('hidden');
+            if (ifr && !ifr.getAttribute('src')) ifr.setAttribute('src', 'https://www.bilibili.com/');
+        });
+        var close = document.getElementById('gtBiliClose');
+        if (close) close.addEventListener('click', function () {
+            var frame = document.getElementById('gtBiliFrame');
+            if (frame) frame.classList.add('hidden');
+        });
+    }
+
+    function applyDesktopFeatures() {
+        ensureSections();
+        var biliZone = document.getElementById('gtBiliZone');
+        if (biliZone) biliZone.classList.toggle('hidden', !devOn()); // B站窗口随调试模式开放
+        var v = document.getElementById('gtDebugVideo');
+        if (v) { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        syncState();
+    }
+
+    function boot() { applyDesktopFeatures(); syncState(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+    setInterval(syncState, 1000);
+    window.addEventListener('beforeunload', syncState);
 })();
 </script>
 </body>

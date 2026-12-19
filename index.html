@@ -777,7 +777,7 @@ body.lite-mode #glassBtn, body.lite-mode #toolGlass, body.lite-mode .glass-pop {
 @media (max-width:640px) { .dl-grid { grid-template-columns:1fr; } }
 </style>
 </head>
-<body>
+<body data-dark="true">
 
 <div class="device-modal hidden" id="deviceModal">
     <div class="modal-box">
@@ -1650,38 +1650,8 @@ const TYPE_LABEL = {
     ja: { normal:'一般チケット', premium:'プレミアムチケット', vip:'VIPスタンド' }
 };
 
-const SONG_NAMES = [
-    '海屿你',  '朋友的酒',  '红色高跟鞋',  '雨爱',  '忘情牛肉面',
-    '你若三冬',  '花海',  '爱情讯息',  '甲乙丙丁',  '心墙',
-    'DreamFunk', '我来同你玩纯享版',
-    '泡沫', '我走后', '特别的人', '我们俩', '越来越不懂',
-    'NIGHT DANCER', '悬溺', 'Letting Go', '红色高跟鞋', '青衣',
-    'バケモノの唄', '怪咖', '琵琶曲', '如果可以', '花海',
-    '无人之岛', '其实', '心墙', '离开我的依赖', '把回忆拼好给你',
-    '第57次取消发送', '爱情讯息', '雨爱', '海屿你',
-    '3Strikes(苹果进行曲)', 'Die for you', 'Ticking Away', 'Wake',
-    '2 Phút Hơn (KAIZ Remix)', 'APT.', 'Be What You Wanna Be', 'Catch My Breath',
-    'Closer', 'Counting Stars', 'Cry For Me (feat. Ami)', 'Everywhere We Go', 'Lemon Tree',
-    'Nevada', 'Poker Face (Remixes)', 'Shape of You', 'Sold Out', 'Take Me Hand',
-    'Teeth', 'That Girl', 'The Nights', 'The Other Side Of Paradise（天堂彼岸）', 'We Don\'t Talk Anymore',
-    'Apple And Cinnamon', 'Bad Apple', 'Tek It (I Watch the Moon)', 'Thank you for dears.', 'This One (Crying Like A Child)', '晴天'
-];
-const SONG_ARTISTS = [
-    '', '', '', '', '',
-    '', '', '', '', '',
-    '', '',
-    'G.E.M.邓紫棋', '小咪', '方大同', '郭顶', '蔡健雅',
-    'imase', '葛东琪', '蔡健雅', '蔡健雅', '尘ah.',
-    'Shino', '薛之谦', '郑浩Z-Hao', 'DJ大大怪', '粉白噪音',
-    '任然', '薛之谦', '郭静', '王艳薇', '王贰浪',
-    '菲菲公主', '郭静', '杨丞琳', '马也_Crabbit',
-    '', '', '', '',
-    'Pháo', 'ROSÉ & Bruno Mars', 'Darin', 'Kelly Clarkson',
-    'The Chainsmokers & Halsey', 'OneRepublic', 'Michita (ミチタ)', '陈冠希 & MC仁 & 厨房仔 & 应采儿', "Fool's Garden",
-    'Vicetone', 'Lady Gaga', 'Ed Sheeran', 'Hawk Nelson & Jonathan Steingard', 'DAISHI DANCE & Cécile Corbel',
-    '5 Seconds Of Summer', 'Olly Murs', 'Avicii', 'Glass Animals', 'Charlie Puth & Selena Gomez',
-    'Utada', 'La Mer & DJariium & Pao7oO', 'Cafuné', 'GET IN THE RING', 'Utada', '周杰伦'
-];
+const SONG_NAMES = ['离开我的依赖', '把回忆拼好给你', '第57次取消发送', '爱情讯息', '海屿你', '朋友的酒', '红色高跟鞋', '雨爱', '忘情牛肉面', '你若三冬', '花海', '爱情讯息', '甲乙丙丁', '心墙', 'DreamFunk', '我来同你玩纯享版', '泡沫', '我走后', '特别的人', '我们俩', '越来越不懂', 'NIGHT DANCER', '悬溺', 'Letting Go', '红色高跟鞋', '青衣', 'バケモノの唄', '怪咖', '琵琶曲', '如果可以', '花海', '无人之岛', '其实', '心墙', '雨爱', '海屿你', '3Strikes(苹果进行曲)', 'Die for you', 'Ticking Away', 'Wake', '2 Phút Hơn (KAIZ Remix)', 'APT.', 'Be What You Wanna Be', 'Catch My Breath', 'Closer', 'Counting Stars', 'Cry For Me (feat. Ami)', 'Everywhere We Go', 'Lemon Tree', 'Nevada', 'Poker Face (Remixes)', 'Shape of You', 'Sold Out', 'Take Me Hand', 'Teeth', 'That Girl', 'The Nights', 'The Other Side Of Paradise（天堂彼岸）', 'We Don\'t Talk Anymore', 'Apple And Cinnamon', 'Bad Apple', 'Tek It (I Watch the Moon)', 'Thank you for dears.', 'This One (Crying Like A Child)', '晴天', 'unhappy', 'RUNWAY (Explicit)', 'My Jealousy ～Original ver～', 'Lonely', 'Call You Tonight', 'Feelings', 'From The Start', 'Hong Kong (feat. 王菲季候风)', 'Hug me (抱我)', 'Love In The Dark', 'Normal No More (Explicit)', 'Paris In The Rain', 'Prairies (Explicit)', 'Super Star', 'Talking to the Moon', 'The Ocean Eye (Original Mix)', 'Wonderful U (Demo Version)', 'double take', '一百種生活 (100 Ways To Live)', '下雨天', '你瞒我瞒', '再见太难', '因为你', '孤独患者', '富士山下', '最佳损友', '红豆', '虚拟', '麦恩莉'];
+const SONG_ARTISTS = ['王艳薇', '王贰浪', '菲菲公主', '郭静', '', '', '', '', '', '', '', '', '', '', '', '', 'G.E.M.邓紫棋', '小咪', '方大同', '郭顶', '蔡健雅', 'imase', '葛东琪', '蔡健雅', '蔡健雅', '尘ah.', 'Shino', '薛之谦', '郑浩Z-Hao', 'DJ大大怪', '粉白噪音', '任然', '薛之谦', '郭静', '杨丞琳', '马也_Crabbit', '', '', '', '', 'Pháo', 'ROSÉ & Bruno Mars', 'Darin', 'Kelly Clarkson', 'The Chainsmokers & Halsey', 'OneRepublic', 'Michita (ミチタ)', '陈冠希 & MC仁 & 厨房仔 & 应采儿', "Fool's Garden", 'Vicetone', 'Lady Gaga', 'Ed Sheeran', 'Hawk Nelson & Jonathan Steingard', 'DAISHI DANCE & Cécile Corbel', '5 Seconds Of Summer', 'Olly Murs', 'Avicii', 'Glass Animals', 'Charlie Puth & Selena Gomez', 'Utada', 'La Mer & DJariium & Pao7oO', 'Cafuné', 'GET IN THE RING', 'Utada', '周杰伦', 's0rrow', 'Lady Gaga & Doechii', '3rd Coast, so fly, JC & 클래지콰이', 'NANA', 'Whitney Houston', 'Maroon 5', 'Laufey、Spencer Stewart', 'The Weeknd', '蔡徐坤', 'Adele', 'TYSM', 'LAUV', 'BoyWithUke、mxmtoon', 'S.H.E', 'Bruno Mars', 'Thomas Evans', 'AGA', 'Dhruv', 'AMIAN', '南拳妈妈', '陈柏宇', '利得汇', '方大同', '陈奕迅', '陈奕迅', '陈奕迅', '王菲', '陈粒', '方大同'];
 
 /* ============================================================
    运行时歌单（可在后台「音乐管理」里增删改序）
@@ -1705,14 +1675,20 @@ let NET_STATE = 'checking';
 let LAST_SYNC_AT = 0;
 let SYNC_NOTE = '';
 
+// 84.mp3 已移除，其后曲目沿用原文件名，曲目编号与文件名保持一致
+function songNumberAt(i) {
+    return (i + 1 < 84) ? (i + 1) : (i + 2);
+}
 function builtinTracks() {
     return SONG_NAMES.map((name, i) => {
-        const t = { name, artist: SONG_ARTISTS[i] || '', src: (i + 1) + '.mp3' };
+        const num = songNumberAt(i);
+        const src = num + '.mp3';
+        const t = { name, artist: SONG_ARTISTS[i] || '', src };
         return {
-            id: 'repo-' + (i + 1),
+            id: 'repo-' + num,
             name: name,
             artist: SONG_ARTISTS[i] || '',
-            src: (i + 1) + '.mp3',
+            src: src,
             type: 'repo',
             lang: guessTrackLang(t)
         };
@@ -1804,10 +1780,12 @@ function safeJSONSet(key, val) {
 }
 /* 曲目语言分区：'zh' 中文区 / 'foreign' 外语区。
    云端与种子快照带 lang 字段；旧缓存无 lang 时按歌名兜底判断。 */
-const LANG_FORCE_FOREIGN = ['48.mp3','58.mp3','20.mp3','47.mp3','23.mp3'];
+const LANG_FORCE_FOREIGN = ['48.mp3','58.mp3','20.mp3','47.mp3','23.mp3','73.mp3'];
+const LANG_FORCE_ZH = ['79.mp3'];
 function guessTrackLang(t) {
     const key = String((t && t.src) || '');
     if (LANG_FORCE_FOREIGN.indexOf(key) >= 0) return 'foreign';
+    if (LANG_FORCE_ZH.indexOf(key) >= 0) return 'zh';
     const s = ((t && t.name) || '') + ' ' + ((t && t.artist) || '');
     if (/[ぁ-ゟァ-ヿ]/.test(s)) return 'foreign';       // 日文假名 → 外语区
     if (/[\u4e00-\u9fa5]/.test(s)) return 'zh';        // 中文汉字 → 中文区
@@ -3897,7 +3875,7 @@ function closeAudioModal() {
 }
 
 /* ============================================================
-   暗色模式（切换 + 记忆 + 跟随系统）
+   暗色模式（切换 + 记忆 + 默认开启）
    ============================================================ */
 const DARK_KEY = 'csy_dark';
 function applyDark(on) {
@@ -3915,13 +3893,12 @@ function toggleDark() {
     toast(on ? '已开启暗色模式 🌙' : '已关闭暗色模式 ☀️');
 }
 function initDark() {
-    let on = false;
+    let on = true; // 默认进入暗色模式
     try {
         const saved = localStorage.getItem(DARK_KEY);
         if (saved === '1') on = true;
         else if (saved === '0') on = false;
-        else on = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    } catch (e) { on = false; }
+    } catch (e) { on = true; }
     applyDark(on);
 }
 
@@ -4889,8 +4866,8 @@ window.addEventListener('DOMContentLoaded', () => {
     renderRating();
     updateQueueBadge();
     renderWishes();
-    // 恢复粒子星空
-    if (localStorage.getItem(STARFIELD_KEY) === '1') { const c = window._starCtl; document.getElementById('starfield').style.display = 'block'; if (c) c.start(); document.getElementById('toolStar').classList.add('on'); }
+    // 恢复粒子星空（默认开启，仅用户手动关闭过才保持关闭）
+    if (localStorage.getItem(STARFIELD_KEY) !== '0') { const c = window._starCtl; document.getElementById('starfield').style.display = 'block'; if (c) c.start(); document.getElementById('toolStar').classList.add('on'); }
     // 恢复弹幕
     if (localStorage.getItem(DANMAKU_KEY) === '1') { danmakuOn = true; document.getElementById('danmakuLayer').style.display = 'block'; startDanmakuLoop(); document.getElementById('toolDanmaku').classList.add('on'); }
     // 工具箱点击外部关闭
