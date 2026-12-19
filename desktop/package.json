@@ -1,0 +1,60 @@
+{
+  "name": "guntaodance-desktop",
+  "version": "1.0.0",
+  "description": "棍涛舞团 Windows 桌面客户端",
+  "main": "main.js",
+  "author": "yuandehong62",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.guntaodance.desktop",
+    "productName": "GuntaoDance",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "build/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../",
+        "to": "site",
+        "filter": [
+          "index.html",
+          "*.mp3",
+          "*.mp4",
+          "*.jpg",
+          "*.txt",
+          "data/**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "GuntaoDance-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "棍涛舞团",
+      "installerLanguages": ["zh_CN"],
+      "language": "2052"
+    }
+  },
+  "devDependencies": {
+    "electron": "34.5.8",
+    "electron-builder": "25.1.8"
+  }
+}

@@ -1,0 +1,9 @@
+# 桌面客户端依赖与打包产物（安装包通过网盘/对象存储分发，不进仓库）
+desktop/node_modules/
+desktop/dist/
+
+# 本地工作记录与临时文件
+.workbuddy/
+SESSION-*.md
+debug-video.mp4
+_nsis/
